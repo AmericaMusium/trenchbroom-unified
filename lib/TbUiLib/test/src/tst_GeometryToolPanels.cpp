@@ -527,7 +527,7 @@ TEST_CASE("Geometry tool panels - subdivision alignment")
     const auto textureMatrix =
       top.uvCoordSystem().toMatrix(uvAttributes.offset, uvAttributes.scale);
     source->setBrush(std::move(brush));
-    mdl::selectBrushFaces(map, {mdl::BrushFaceHandle{source, topIndex}});
+    mdl::selectBrushFaces(map, {mdl::BrushFaceHandle{*source, topIndex}});
     REQUIRE(tool.activate());
     tool.setMode(SubdivisionTool::Mode::GridSize);
     tool.setAlignment(SubdivisionTool::Alignment::Texture);

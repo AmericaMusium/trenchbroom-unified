@@ -374,7 +374,7 @@ std::vector<BrushNode*> collectSelectedBrushesForConversion(Map& map)
   result.insert(result.end(), allBrushes.begin(), allBrushes.end());
   for (const auto& faceHandle : selection.brushFaces)
   {
-    result.push_back(faceHandle.node());
+    result.push_back(&faceHandle.node());
   }
 
   const auto collect = [&]<typename Handle>() {
