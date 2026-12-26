@@ -189,7 +189,7 @@ void FractureDialog::generatePreview()
     return;
   }
   const auto reference = m_source.findFace(material.toStdString()).value_or(0);
-  auto cutAttributes = m_source.face(reference).attributes();
+  auto cutAttributes = mdl::makeBrushFaceAttributes(m_source.face(reference));
   cutAttributes.setMaterialName(material.toStdString());
   auto result = mdl::fractureBrush(
     m_source,
@@ -237,9 +237,10 @@ void FractureDialog::updateSeparation()
         const auto original = m_baseFragments[i].findFace(face.boundary().normal);
         if (original)
         {
-          auto attributes = face.attributes();
-          attributes.setScale(m_baseFragments[i].face(*original).attributes().scale());
-          face.setAttributes(attributes);
+          auto uvAttributes = face.uvAttributes();
+          uvAttributes.scale =
+            m_baseFragments[i].face(*original).uvAttributes().scale;
+          (void)face.setUvAttributes(uvAttributes);
         }
       }
     }

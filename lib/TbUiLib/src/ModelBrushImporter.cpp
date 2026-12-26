@@ -511,7 +511,14 @@ SimplifiedBrushResult addSimplifiedVoxelBrushes(
     return {};
   }
 
-  const auto builder = mdl::BrushBuilder{mapFormat, worldBounds, defaultAttributes};
+  const auto builder = mdl::BrushBuilder{
+    mapFormat,
+    worldBounds,
+    mdl::UvAttributes{
+      defaultAttributes.offset(), defaultAttributes.scale(), defaultAttributes.rotation()},
+    mdl::SurfaceAttributes{
+      defaultAttributes.surfaceContents(), defaultAttributes.surfaceFlags(),
+      defaultAttributes.surfaceValue(), defaultAttributes.color()}};
   auto brushCount = size_t{0u};
   const auto maxRunsToBuild = std::min(selectedRuns.size(), MaxSimplifiedBrushes);
   for (auto i = size_t{0u}; i < maxRunsToBuild; ++i)
@@ -627,9 +634,18 @@ std::optional<mdl::BrushFace> createInwardFace(
   if (const auto plane = vm::from_points(point0, point1, point2))
   {
     const auto normalPointsInward = vm::dot(plane->normal, interiorPoint - point0) >= 0.0;
+    const auto uvAttributes = mdl::UvAttributes{
+      attributes.offset(), attributes.scale(), attributes.rotation()};
+    const auto surfaceAttributes = mdl::SurfaceAttributes{
+      attributes.surfaceContents(), attributes.surfaceFlags(), attributes.surfaceValue(),
+      attributes.color()};
     auto face = normalPointsInward
-                  ? mdl::BrushFace::create(point0, point1, point2, attributes, mapFormat)
-                  : mdl::BrushFace::create(point0, point2, point1, attributes, mapFormat);
+                  ? mdl::BrushFace::create(
+                      point0, point1, point2, attributes.materialName(), uvAttributes,
+                      surfaceAttributes, mapFormat)
+                  : mdl::BrushFace::create(
+                      point0, point2, point1, attributes.materialName(), uvAttributes,
+                      surfaceAttributes, mapFormat);
     if (face)
     {
       return std::move(face).value();
@@ -1069,8 +1085,8 @@ Result<ModelBrushImportResult> importModelAsBrushes(
   auto& map = document.map();
   const auto mapFormat = map.worldNode().mapFormat();
   const auto worldBounds = map.worldBounds();
-  const auto defaultAttributes = map.gameInfo().gameConfig.faceAttribsConfig.defaults;
   const auto materialName = map.currentMaterialName();
+  const auto defaultAttributes = mdl::BrushFaceAttributes{materialName};
   const auto importScale = importScaleForBounds(*sceneBounds);
   const auto scaledSceneBounds =
     vm::bbox3d{sceneBounds->min * importScale, sceneBounds->max * importScale};

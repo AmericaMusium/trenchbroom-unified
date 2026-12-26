@@ -71,9 +71,9 @@ TEST_CASE("FractureDialog")
     auto scaled = source;
     for (auto& face : scaled.faces())
     {
-      auto attributes = face.attributes();
-      attributes.setScale(vm::vec2f{0.25f, -0.5f});
-      face.setAttributes(attributes);
+      auto uvAttributes = face.uvAttributes();
+      uvAttributes.scale = vm::vec2f{0.25f, -0.5f};
+      REQUIRE(face.setUvAttributes(uvAttributes).is_success());
     }
     auto scaledDialog = FractureDialog{scaled, bounds, format, "inside", nullptr};
     for (const auto separation : {0, 50})
@@ -83,7 +83,7 @@ TEST_CASE("FractureDialog")
       REQUIRE_FALSE(fragments.empty());
       for (const auto& brush : fragments)
         for (const auto& face : brush.faces())
-          CHECK(face.attributes().scale() == vm::vec2f{0.25f, -0.5f});
+          CHECK(face.uvAttributes().scale == vm::vec2f{0.25f, -0.5f});
     }
   }
 

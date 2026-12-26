@@ -362,7 +362,7 @@ std::optional<mdl::Brush> createContinuouslyBentBrush(
   }
 
   const auto materialName = sourceBrush.faceCount() > 0u
-                              ? sourceBrush.face(0).attributes().materialName()
+                              ? sourceBrush.face(0).materialName()
                               : map.currentMaterialName();
   const auto builder = mdl::BrushBuilder{map.worldNode().mapFormat(), map.worldBounds()};
   auto result = builder.createBrush(points, materialName);

@@ -373,7 +373,7 @@ std::vector<SurfaceMaterial> collectSurfaceMaterials(mdl::Map& map)
     {
       for (const auto& face : brushNode->brush().faces())
       {
-        addMaterial(face.attributes().materialName(), face.material());
+        addMaterial(face.materialName(), face.material());
       }
     }
     else if (auto* patchNode = dynamic_cast<mdl::PatchNode*>(&node))

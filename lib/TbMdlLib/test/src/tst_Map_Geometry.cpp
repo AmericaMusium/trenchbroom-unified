@@ -46,6 +46,7 @@
 #include "mdl/TestUtils.h"
 #include "mdl/UvCoordSystem.h"
 #include "mdl/WorldNode.h"
+#include "mdl/BrushFaceAttributes.h"
 
 #include "kd/ranges/to.h"
 #include "kd/ranges/zip_view.h"

@@ -142,8 +142,7 @@ Result<Brush> createBrushFromUniqueHullPlanes(
   }
 
   auto faces = std::vector<BrushFace>{};
-  const auto defaultAttribs = BrushFaceAttributes{
-    materialName, map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+  const auto& faceAttribsConfig = map.gameInfo().gameConfig.faceAttribsConfig;
 
   for (const auto* face : polyhedron.faces())
   {
@@ -164,8 +163,9 @@ Result<Brush> createBrushFromUniqueHullPlanes(
     const auto& p2 = edge2->origin()->position();
     const auto& p3 = edge3->origin()->position();
 
-    auto brushFace =
-      BrushFace::create(p1, p3, p2, defaultAttribs, map.worldNode().mapFormat());
+    auto brushFace = BrushFace::create(
+      p1, p3, p2, materialName, faceAttribsConfig.defaultUvAttributes,
+      faceAttribsConfig.defaultSurfaceAttributes, map.worldNode().mapFormat());
     if (!brushFace)
     {
       return std::get<Error>(brushFace.error());
@@ -1617,7 +1617,8 @@ std::optional<std::vector<Brush>> csgSubtract2Fragments(
   const auto builder = BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   auto result = std::vector<Brush>{};
   result.reserve(cellCount);

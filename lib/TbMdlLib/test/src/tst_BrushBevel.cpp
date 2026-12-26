@@ -124,10 +124,10 @@ TEST_CASE("BrushBevel")
   {
     for (size_t i = 0; i < source.faceCount(); ++i)
     {
-      auto attributes = source.face(i).attributes();
-      attributes.setScale({0.25f, 1.75f});
-      attributes.setOffset({13.0f, -29.0f});
-      source.face(i).setAttributes(attributes);
+      auto uvAttributes = source.face(i).uvAttributes();
+      uvAttributes.scale = {0.25f, 1.75f};
+      uvAttributes.offset = {13.0f, -29.0f};
+      REQUIRE(source.face(i).setUvAttributes(uvAttributes).is_success());
     }
     const auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
@@ -136,7 +136,10 @@ TEST_CASE("BrushBevel")
       const auto index = result.value().brush.findFace(face.boundary().normal);
       REQUIRE(index);
       const auto& after = result.value().brush.face(*index);
-      CHECK(after.attributes() == face.attributes());
+      CHECK(
+        after.materialName() == face.materialName()
+        && after.uvAttributes() == face.uvAttributes()
+        && after.surfaceAttributes() == face.surfaceAttributes());
       CHECK(
         after.uvCoords(face.vertexPositions().front())
         == face.uvCoords(face.vertexPositions().front()));

@@ -8,6 +8,7 @@
 #include "mdl/BrushFracture.h"
 #include "mdl/BrushSettle.h"
 #include "mdl/MapFormat.h"
+#include "mdl/BrushFaceAttributes.h"
 
 #include "vm/mat_ext.h"
 
@@ -118,7 +119,7 @@ TEST_CASE("BrushSettle")
     }
     for (size_t i = 0; i < cube.faceCount(); ++i)
     {
-      CHECK(settled.faces()[i].attributes().materialName() == "stone");
+      CHECK(settled.faces()[i].materialName() == "stone");
       // UV locking follows the rigid body, including rotation.
       if (format == MapFormat::Valve)
       {

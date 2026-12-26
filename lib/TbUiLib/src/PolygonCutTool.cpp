@@ -45,6 +45,7 @@
 #include "mdl/SelectionChange.h"
 #include "mdl/Transaction.h"
 #include "mdl/WorldNode.h"
+#include "mdl/BrushFaceAttributes.h"
 #include "render/RenderService.h"
 #include "ui/MapDocument.h"
 #include "ui/ViewConstants.h"
@@ -351,7 +352,12 @@ std::optional<mdl::BrushFace> createFaceForPlane(
   constexpr auto Size = 64.0;
 
   auto result = mdl::BrushFace::create(
-    anchor, anchor + v * Size, anchor + u * Size, attributes, mapFormat);
+    anchor, anchor + v * Size, anchor + u * Size, attributes.materialName(),
+    mdl::UvAttributes{attributes.offset(), attributes.scale(), attributes.rotation()},
+    mdl::SurfaceAttributes{
+      attributes.surfaceContents(), attributes.surfaceFlags(),
+      attributes.surfaceValue(), attributes.color()},
+    mapFormat);
   if (!result)
   {
     return std::nullopt;
@@ -1608,7 +1614,8 @@ std::optional<mdl::Brush> PolygonCutTool::createSpawnBrush(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   auto result = builder.createBrush(points, map.currentMaterialName());
   if (!result)
@@ -1668,7 +1675,8 @@ std::optional<mdl::Brush> PolygonCutTool::createCutterBrush(
     const auto builder = mdl::BrushBuilder{
       map.worldNode().mapFormat(),
       map.worldBounds(),
-      map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+      map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+      map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
     auto result = builder.createBrush(points, map.currentMaterialName());
     if (!result)
@@ -1696,7 +1704,8 @@ std::optional<mdl::Brush> PolygonCutTool::createCutterBrush(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   auto result = builder.createBrush(points, map.currentMaterialName());
   if (!result)

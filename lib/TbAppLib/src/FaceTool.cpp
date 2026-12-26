@@ -419,7 +419,8 @@ std::vector<mdl::Brush> createInsetBrushes(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
   const auto materialName = map.currentMaterialName();
 
   auto cutters = std::vector<mdl::Brush>{};
@@ -689,15 +690,15 @@ std::optional<mdl::Brush> createSpinPrismBrush(
     return std::nullopt;
   }
 
-  const auto attributes = mdl::BrushFaceAttributes{
-    materialName, map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+  const auto& faceAttribsConfig = map.gameInfo().gameConfig.faceAttribsConfig;
   auto faces = std::vector<mdl::BrushFace>{};
   faces.reserve(section0.size() + 2u);
 
   const auto addFace = [&](
                          const vm::vec3d& p0, const vm::vec3d& p1, const vm::vec3d& p2) {
-    auto face =
-      mdl::BrushFace::create(p0, p1, p2, attributes, map.worldNode().mapFormat());
+    auto face = mdl::BrushFace::create(
+      p0, p1, p2, materialName, faceAttribsConfig.defaultUvAttributes,
+      faceAttribsConfig.defaultSurfaceAttributes, map.worldNode().mapFormat());
     if (!face)
     {
       return false;
@@ -754,7 +755,8 @@ std::vector<mdl::Brush> createSpinBrushes(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
   const auto materialName = map.currentMaterialName();
   const auto endDelta = endPosition - baseCenter;
 

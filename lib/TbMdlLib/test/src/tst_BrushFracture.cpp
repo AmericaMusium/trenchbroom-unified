@@ -7,6 +7,7 @@
 #include "mdl/BrushFace.h"
 #include "mdl/BrushFracture.h"
 #include "mdl/MapFormat.h"
+#include "mdl/BrushFaceAttributes.h"
 
 #include "vm/mat_ext.h"
 
@@ -97,11 +98,11 @@ TEST_CASE("BrushFracture")
     auto textured = cube;
     for (size_t i = 0; i < textured.faceCount(); ++i)
     {
-      auto attributes = textured.face(i).attributes();
-      attributes.setScale(vm::vec2f{0.25f + float(i) * 0.1f, -0.5f});
-      attributes.setOffset(vm::vec2f{13.0f, -27.0f});
-      attributes.setRotation(17.0f);
-      textured.face(i).setAttributes(attributes);
+      auto uvAttributes = textured.face(i).uvAttributes();
+      uvAttributes.scale = vm::vec2f{0.25f + float(i) * 0.1f, -0.5f};
+      uvAttributes.offset = vm::vec2f{13.0f, -27.0f};
+      uvAttributes.rotation = 17.0f;
+      REQUIRE(textured.face(i).setUvAttributes(uvAttributes).is_success());
     }
     const auto sites = std::vector<vm::vec3d>{{-32, 0, 0}, {32, 0, 0}};
     const auto result = fractureBrush(textured, worldBounds, format, cut, sites);
@@ -119,14 +120,17 @@ TEST_CASE("BrushFracture")
         if (const auto originalIndex = cube.findFace(face.boundary()))
         {
           const auto& original = textured.face(*originalIndex);
-          CHECK(face.attributes() == original.attributes());
+          CHECK(
+            face.materialName() == original.materialName()
+            && face.uvAttributes() == original.uvAttributes()
+            && face.surfaceAttributes() == original.surfaceAttributes());
           CHECK(face.uAxis() == original.uAxis());
           CHECK(face.vAxis() == original.vAxis());
         }
         else
         {
           ++cutFaces;
-          CHECK(face.attributes().materialName() == "inside");
+          CHECK(face.materialName() == "inside");
         }
       }
       CHECK(cutFaces == 1);

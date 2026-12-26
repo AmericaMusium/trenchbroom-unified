@@ -211,7 +211,8 @@ std::optional<mdl::Brush> createBrushFromPoints(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   auto result = builder.createBrush(points, map.currentMaterialName());
   if (!result)

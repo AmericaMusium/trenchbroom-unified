@@ -670,7 +670,8 @@ bool SculptTool::sculptAt(const vm::vec3d& center, const vm::plane3d& plane)
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   // Resolve shared vertices once, using the tightest thickness limit of all neighbours.
   using VertexKey = std::array<long long, 3>;
@@ -810,7 +811,7 @@ bool SculptTool::sculptAt(const vm::vec3d& center, const vm::plane3d& plane)
     }
 
     const auto materialName = sourceBrush.faceCount() > 0u
-                                ? sourceBrush.face(0).attributes().materialName()
+                                ? sourceBrush.face(0).materialName()
                                 : map.currentMaterialName();
     auto result = builder.createBrush(*stablePoints, materialName);
     if (!result)

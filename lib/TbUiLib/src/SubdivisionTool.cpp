@@ -205,7 +205,7 @@ std::optional<SubdivisionBasis> basisForFace(const mdl::BrushFace& face)
 std::optional<SubdivisionBasis> basisForTexture(const mdl::BrushFace& face)
 {
   const auto matrix =
-    face.toUVCoordSystemMatrix(face.attributes().offset(), face.attributes().scale());
+    face.uvCoordSystem().toMatrix(face.uvAttributes().offset, face.uvAttributes().scale);
   const auto origin = matrix * vm::vec3d{0, 0, 0};
   const auto x = matrix * vm::vec3d{1, 0, 0} - origin;
   const auto y = matrix * vm::vec3d{0, 1, 0} - origin;
@@ -510,10 +510,11 @@ std::vector<mdl::Brush> subdivideFaceSurface(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
-  const auto materialName = sourceFace.attributes().materialName().empty()
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
+  const auto materialName = sourceFace.materialName().empty()
                               ? map.currentMaterialName()
-                              : sourceFace.attributes().materialName();
+                              : sourceFace.materialName();
   const auto thickness = std::max(
     SurfacePanelMinThickness, map.grid().actualSize() * SurfacePanelThicknessGridFactor);
 
@@ -576,8 +577,8 @@ std::vector<vm::vec3d> uniquePoints(const std::vector<vm::vec3d>& points)
 
 std::string materialNameForBrush(const mdl::Brush& brush, mdl::Map& map)
 {
-  return brush.faceCount() > 0u && !brush.face(0).attributes().materialName().empty()
-           ? brush.face(0).attributes().materialName()
+  return brush.faceCount() > 0u && !brush.face(0).materialName().empty()
+           ? brush.face(0).materialName()
            : map.currentMaterialName();
 }
 
@@ -652,7 +653,8 @@ void smoothGeneratedBrushes(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
 
   for (auto& generated : generatedBrushes)
   {
@@ -723,7 +725,9 @@ std::optional<mdl::BrushFace> createClipFace(
     p0,
     p1,
     p2,
-    mdl::BrushFaceAttributes{map.currentMaterialName()},
+    map.currentMaterialName(),
+    mdl::UvAttributes{},
+    mdl::SurfaceAttributes{},
     map.worldNode().mapFormat());
   if (!face)
   {

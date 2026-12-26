@@ -520,12 +520,12 @@ TEST_CASE("Geometry tool panels - subdivision alignment")
     auto brush = source->brush();
     const auto topIndex = brush.findFace(vm::vec3d{0, 0, 1}).value();
     auto& top = brush.face(topIndex);
-    auto attributes = top.attributes();
-    attributes.setOffset(vm::vec2f{16, 16});
-    attributes.setScale(vm::vec2f{2, 2});
-    top.setAttributes(attributes);
+    auto uvAttributes = top.uvAttributes();
+    uvAttributes.offset = vm::vec2f{16, 16};
+    uvAttributes.scale = vm::vec2f{2, 2};
+    REQUIRE(top.setUvAttributes(uvAttributes).is_success());
     const auto textureMatrix =
-      top.toUVCoordSystemMatrix(attributes.offset(), attributes.scale());
+      top.uvCoordSystem().toMatrix(uvAttributes.offset, uvAttributes.scale);
     source->setBrush(std::move(brush));
     mdl::selectBrushFaces(map, {mdl::BrushFaceHandle{source, topIndex}});
     REQUIRE(tool.activate());
@@ -561,9 +561,7 @@ TEST_CASE("Geometry tool panels - array faces center")
   auto* source = addBox(map, vm::bbox3d{{-16, -8, 0}, {16, 8, 16}});
   auto brush = source->brush();
   auto& side = brush.face(brush.findFace(vm::vec3d{1, 0, 0}).value());
-  auto attributes = side.attributes();
-  attributes.setMaterialName("facing");
-  side.setAttributes(attributes);
+  REQUIRE(side.setMaterialName("facing"));
   source->setBrush(std::move(brush));
   mdl::selectNodes(map, {source});
   auto container = QWidget{};

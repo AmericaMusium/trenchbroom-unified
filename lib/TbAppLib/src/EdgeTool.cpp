@@ -47,6 +47,7 @@
 #include "mdl/Selection.h"
 #include "mdl/TransactionScope.h"
 #include "mdl/WorldNode.h"
+#include "mdl/BrushFaceAttributes.h"
 #include "ui/MapDocument.h"
 #include "ui/ViewConstants.h"
 
@@ -417,7 +418,12 @@ std::optional<mdl::BrushFace> createFaceForPlane(
   constexpr auto Size = 64.0;
 
   auto result = mdl::BrushFace::create(
-    anchor, anchor + v * Size, anchor + *u * Size, attributes, mapFormat);
+    anchor, anchor + v * Size, anchor + *u * Size, attributes.materialName(),
+    mdl::UvAttributes{attributes.offset(), attributes.scale(), attributes.rotation()},
+    mdl::SurfaceAttributes{
+      attributes.surfaceContents(), attributes.surfaceFlags(),
+      attributes.surfaceValue(), attributes.color()},
+    mapFormat);
   if (!result)
   {
     return std::nullopt;
@@ -706,8 +712,8 @@ std::optional<std::vector<mdl::BrushFace>> createChamferFacesForEdge(
     }
 
     const auto plane = vm::plane3d{vm::dot(*normal, a), *normal};
-    auto face =
-      createFaceForPlane(plane, faceA.attributes(), map.worldNode().mapFormat());
+    auto face = createFaceForPlane(
+      plane, mdl::makeBrushFaceAttributes(faceA), map.worldNode().mapFormat());
     if (!face)
     {
       return std::nullopt;
@@ -858,7 +864,8 @@ std::optional<mdl::Brush> createExtrudedSectionBrush(
   const auto builder = mdl::BrushBuilder{
     map.worldNode().mapFormat(),
     map.worldBounds(),
-    map.gameInfo().gameConfig.faceAttribsConfig.defaults};
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultUvAttributes,
+    map.gameInfo().gameConfig.faceAttribsConfig.defaultSurfaceAttributes};
   auto brush = builder.createBrush(points, map.currentMaterialName());
   if (!brush)
   {
