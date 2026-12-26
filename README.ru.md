@@ -7,6 +7,52 @@
 
 [English](README.md) · **Русский** · [Руководство с иллюстрациями](https://reyond9079.github.io/ReyondBroom/index.ru.html) · [Полный справочник (EN)](https://reyond9079.github.io/ReyondBroom/reference.html) · [Релизы и контрольные суммы](https://github.com/reyond9079/ReyondBroom/releases/latest)
 
+## Единая сборка: TrenchBroom NG + ReyondBroom
+
+Этот репозиторий — единый форк, объединяющий две ветки фич TrenchBroom NG:
+
+- **линия KreedzBroom** (Play Mode со встроенным движением CS 1.6, библиотека
+  ассетов, собственная тема, GoldSrc-рендеринг сущностей, лайтмапы, MCP- и
+  Python-автоматизация, умное выделение граней, инструменты Chamfer/Path/Terrain);
+- **линия ReyondBroom** (инструменты Array, Sculpt, Polygon Cut/Spawn, Bezier
+  Bend, Symmetry, генераторы Rock/Terrain, Subdivision; режимы Bevel/Inset/Spin;
+  Settle на Bullet Physics, Fracture, Perforate, Spawn Master, Unity Sync,
+  инспекторы Entity List и Prefab, guide capture, превью-освещение Quake,
+  поворот сетки, фикс WASD для нелатинских раскладок на Windows).
+
+Всё можно свободно комбинировать в рантайме: **File → Preferences →
+«Reyond Tools»** — главный переключатель плюс галочки по каждому инструменту
+(Array, Sculpt, Polygon Cut/Spawn, Bezier Bend, Symmetry, генераторы,
+Subdivision), режимы граней/рёбер (Bevel/Inset/Spin), превью-освещение Quake,
+поворот сетки и единая 3D-сетка. Настройки KreedzBroom — на панели
+«KreedzBroom». По умолчанию всё включено.
+
+### Сборка
+
+Нужны: CMake ≥ 3.20, компилятор с C++20, Qt 6 (Core, Widgets, OpenGL,
+OpenGLWidgets, Network, Svg, Test, Multimedia, Concurrent, Qml) и Python 3.
+Остальные зависимости (включая Bullet Physics для Settle) CPM скачивает сам
+на этапе конфигурации — без сабмодулей и vcpkg.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/путь/к/Qt6
+cmake --build build --parallel
+```
+
+Windows x64 собирается автоматически при пуше (`.github/workflows/ci.yml` →
+`ci-windows.yml`, windows-2022, Qt 6.10.3 через install-qt-action). Сборка
+релизов — `CI-windows.bat` / существующий пайплайн `release.yml`.
+
+### Заметки о слиянии
+
+- Bullet Physics подключён через CPM (`cmake/dependencies/bullet.cmake`)
+  вместо vcpkg из ReyondBroom — одна система зависимостей на всё.
+- Переключатели инструментов enforced в `MapViewToolBox` (28 точек) и
+  `SwitchableMapViewContainer`: выключенный инструмент гаснет в меню и на
+  панели, но всё собирается и работает.
+- Фикс WASD в fly mode использует нативные виртуальные клавиши на Windows —
+  движение работает и на русской раскладке.
+
 ## Что добавляет ReyondBroom
 
 По сравнению с базовым TrenchBroom 2026.2 в ReyondBroom доступны следующие дополнительные инструменты и возможности. Каждая ссылка ведёт к инструкции с иллюстрациями.

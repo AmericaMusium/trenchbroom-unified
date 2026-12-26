@@ -12,6 +12,54 @@ TrenchBroom is a modern cross-platform level editor for Quake-engine based games
 - Video Tutorial Series:  https://www.youtube.com/playlist?list=PLgDKRPte5Y0AZ_K_PZbWbgBAEt5xf74aE
 - Manual:    https://trenchbroom.github.io/manual/latest
 
+## Unified build: TrenchBroom NG + ReyondBroom
+
+This repository is a unified fork that merges two feature branches of
+TrenchBroom NG into a single codebase:
+
+- **KreedzBroom line** (Play Mode with embedded Counter-Strike 1.6 movement,
+  asset library, custom theming, GoldSrc entity rendering, lightmaps, MCP and
+  Python automation, Smart Face Selection, Chamfer/Path/Terrain tools);
+- **ReyondBroom line** (Array, Sculpt, Polygon Cut/Spawn, Bezier Bend,
+  Symmetry, Rock/Terrain generators, Subdivision tools; Bevel/Inset/Spin face
+  and edge modes; Settle with Bullet physics, Fracture, Perforate, Spawn
+  Master, Unity Sync, Entity list and Prefab inspectors, guide capture,
+  preview Quake lighting, grid rotation, non-Latin keyboard layout fix for
+  fly mode on Windows).
+
+Everything can be mixed freely at runtime: **File → Preferences → "Reyond
+Tools"** has a master switch plus per-tool checkboxes (Array, Sculpt, Polygon
+Cut/Spawn, Bezier Bend, Symmetry, Generators, Subdivision), face/edge modes
+(Bevel/Inset/Spin), Quake lighting preview, grid rotation and the unified 3D
+grid. The KreedzBroom options live in the "KreedzBroom" pane. All toggles
+default to on.
+
+### Building
+
+Prerequisites: CMake ≥ 3.20, a C++20 compiler, Qt 6 (Core, Widgets, OpenGL,
+OpenGLWidgets, Network, Svg, Test, Multimedia, Concurrent, Qml) and Python 3.
+All other dependencies (including Bullet Physics for the Settle tool) are
+fetched automatically by CPM at configure time — no submodules, no vcpkg.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt6
+cmake --build build --parallel
+```
+
+Windows x64 CI builds run automatically on push (`.github/workflows/ci.yml`
+→ `ci-windows.yml`, windows-2022, Qt 6.10.3 via install-qt-action). Release
+packaging uses `CI-windows.bat` / the existing `release.yml` pipeline.
+
+### Notes on the merge
+
+- Bullet Physics is wired through CPM (`cmake/dependencies/bullet.cmake`),
+  replacing ReyondBroom's vcpkg setup for a single dependency system.
+- Tool toggles are enforced in `MapViewToolBox` (28 call sites) and
+  `SwitchableMapViewContainer`, so disabled tools gray out in menus and the
+  toolbar but everything keeps compiling and running.
+- The fly-mode WASD fix uses native virtual keys on Windows, so movement works
+  on Russian and other non-Latin layouts.
+
 ## Features
 * **General**
   - Full support for editing in 3D and in up to three 2D views
