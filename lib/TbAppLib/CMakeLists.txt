@@ -148,6 +148,7 @@ target_sources(TbAppLib
 )
 
 target_link_libraries(TbAppLib
+    Qt6::Widgets
   PRIVATE
     CompilerConfig
     PrecompileStdHeaders
