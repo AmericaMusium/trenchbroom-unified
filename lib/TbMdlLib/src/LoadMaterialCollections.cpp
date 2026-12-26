@@ -49,6 +49,7 @@
 #include "kd/ranges/to.h"
 #include "kd/result.h"
 #include "kd/result_fold.h"
+#include "kd/string_format.h"
 #include "kd/string_compare.h"
 #include "kd/string_compare_natural.h"
 #include "kd/vector_utils.h"

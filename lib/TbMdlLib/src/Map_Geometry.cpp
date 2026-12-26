@@ -59,6 +59,7 @@
 #include "kd/string_format.h"
 #include "kd/task_manager.h"
 #include "kd/vector_utils.h"
+#include "kd/ranges/contains.h"
 
 #include <algorithm>
 #include <array>
@@ -431,7 +432,7 @@ std::vector<BrushConversionCluster> collectBrushConversionClusters(Map& map)
 
   for (auto* brushNode : collectSelectedBrushesForConversion(map))
   {
-    if (!kdl::vec_contains(claimedBrushes, brushNode))
+    if (!kdl::ranges::contains(claimedBrushes, brushNode))
     {
       result.push_back(BrushConversionCluster{brushNode->parent(), {brushNode}});
     }

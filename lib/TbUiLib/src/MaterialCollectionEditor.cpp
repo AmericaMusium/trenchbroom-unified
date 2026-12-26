@@ -58,6 +58,7 @@
 #include "kd/ranges/to.h"
 #include "kd/string_utils.h"
 #include "kd/vector_utils.h"
+#include "kd/ranges/contains.h"
 
 #include <fmt/format.h>
 
@@ -473,7 +474,7 @@ void addWadToWorldspawn(mdl::Map& map, const std::filesystem::path& wadPath)
   }
 
   const auto wadPathStr = wadPath.string();
-  if (!kdl::vec_contains(wadPaths, wadPathStr))
+  if (!kdl::ranges::contains(wadPaths, wadPathStr))
   {
     wadPaths.push_back(wadPathStr);
     mdl::setEntityProperty(map, *materialConfig.property, mdl::joinWadProperty(wadPaths));

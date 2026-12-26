@@ -53,6 +53,7 @@
 #include "kd/contracts.h"
 #include "kd/map_utils.h"
 #include "kd/result.h"
+#include "kd/ranges/contains.h"
 
 #include "vm/scalar.h"
 #include "vm/vec.h"
@@ -1353,7 +1354,7 @@ void SubdivisionTool::collectSourceTargets()
         {
           it->pieceFaceIndex = handle.faceIndex();
         }
-        if (!kdl::vec_contains(it->faceIndices, handle.faceIndex()))
+        if (!kdl::ranges::contains(it->faceIndices, handle.faceIndex()))
         {
           it->faceIndices.push_back(handle.faceIndex());
         }
