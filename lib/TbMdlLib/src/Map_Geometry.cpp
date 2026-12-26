@@ -1360,7 +1360,7 @@ bool convertTriangulatedBrushes(Map& map)
     return false;
   }
 
-  auto toAdd = std::map<Node*, std::vector<Node*>>{};
+  auto toAdd = kdl::flat_map<Node*, std::vector<Node*>>{};
   auto toRemove = std::vector<Node*>{};
 
   for (const auto& cluster : conversionClusters)
@@ -1719,7 +1719,7 @@ bool csgSubtract2(Map& map)
                              })
                            | kdl::ranges::to<std::vector>();
 
-  auto toAdd = std::map<Node*, std::vector<Node*>>{};
+  auto toAdd = kdl::flat_map<Node*, std::vector<Node*>>{};
   auto toRemove =
     std::vector<Node*>{std::begin(subtrahendNodes), std::end(subtrahendNodes)};
 
@@ -1827,7 +1827,7 @@ bool replaceWithPieces(
         !brush.closed() || !brush.fullySpecified()
         || !map.worldBounds().contains(brush.bounds()))
         return false;
-  auto toAdd = std::map<Node*, std::vector<Node*>>{};
+  auto toAdd = kdl::flat_map<Node*, std::vector<Node*>>{};
   auto selected = std::vector<Node*>{};
   auto* parent = original->parent();
   auto* entityParent = dynamic_cast<EntityNode*>(parent) ? parent->parent() : parent;
