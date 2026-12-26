@@ -217,6 +217,10 @@ target_sources(TbMdlLib
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# bullet3's bundled CMake uses directory-scoped include_directories(), which
+# do not propagate to consumers; add the src root explicitly (see bullet.cmake).
+target_include_directories(TbMdlLib SYSTEM PRIVATE "${LinearMath_SOURCE_DIR}/..")
+
 target_link_libraries(TbMdlLib
   PRIVATE
     CompilerConfig

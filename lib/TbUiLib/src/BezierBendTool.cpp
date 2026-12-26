@@ -464,7 +464,9 @@ std::optional<mdl::BrushFace> createAxisClipFace(
     p0,
     p1,
     p2,
-    mdl::BrushFaceAttributes(map.currentMaterialName()),
+    map.currentMaterialName(),
+    mdl::UvAttributes{},
+    mdl::SurfaceAttributes{},
     map.worldNode().mapFormat());
   if (!face)
   {

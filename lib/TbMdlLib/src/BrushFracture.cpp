@@ -120,7 +120,12 @@ Result<std::vector<Brush>> fractureBrush(
         midpoint,
         midpoint + (i == lo ? v : u),
         midpoint + (i == lo ? u : v),
-        cutAttributes,
+        cutAttributes.materialName(),
+        UvAttributes{
+          cutAttributes.offset(), cutAttributes.scale(), cutAttributes.rotation()},
+        SurfaceAttributes{
+          cutAttributes.surfaceContents(), cutAttributes.surfaceFlags(),
+          cutAttributes.surfaceValue(), cutAttributes.color()},
         mapFormat);
       if (!face)
       {
