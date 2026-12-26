@@ -1886,7 +1886,7 @@ bool replaceWithPerforation(Map& map, Perforation perforation, const bool keepPl
     return false;
   return replaceWithPieces(
     map,
-    map.selection().brushFaces.front().node(),
+    &map.selection().brushFaces.front().node(),
     std::move(perforation.remainder),
     keepPlugs ? std::move(perforation.plugs) : std::vector<Brush>{},
     "Perforate Brush");
