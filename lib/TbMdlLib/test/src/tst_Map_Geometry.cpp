@@ -22,6 +22,8 @@
 #include "fs/TestEnvironment.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"
+#include "mdl/BrushPerforate.h"
+#include "mdl/BrushFracture.h"
 #include "mdl/BrushNode.h"
 #include "mdl/CatchConfig.h"
 #include "mdl/EditorContext.h"
@@ -39,6 +41,7 @@
 #include "mdl/Map_Selection.h"
 #include "mdl/Matchers.h"
 #include "mdl/NodeHandles.h"
+#include "mdl/PasteType.h"
 #include "mdl/TestFactory.h"
 #include "mdl/TestUtils.h"
 #include "mdl/UvCoordSystem.h"
@@ -1505,6 +1508,174 @@ TEST_CASE("Map_Geometry")
             {-2840, 364, 248}},
           0.001));
     }
+  }
+
+  SECTION(
+    "applySettledBrushes preserves nodes, selection and supports undo and serialization")
+  {
+    const auto format = GENERATE(MapFormat::Standard, MapFormat::Valve);
+    auto& map = fixture.create({.mapFormat = format});
+    auto* first = createBrushNode(map);
+    auto* second = createBrushNode(map);
+    auto* parent = map.editorContext().currentLayer();
+    REQUIRE(addNodes(map, {{parent, {first, second}}}).size() == 2);
+    selectNodes(map, {first, second});
+    const auto before = serializeSelectedNodes(map);
+    const auto selected = map.selection().brushes;
+    auto settled = std::vector<Brush>{};
+    for (size_t i = 0; i < selected.size(); ++i)
+    {
+      auto brush = selected[i]->brush();
+      REQUIRE(brush.transform(
+        map.worldBounds(),
+        vm::translation_matrix(vm::vec3d{double(i) * 64, 0, -64}),
+        true));
+      settled.push_back(std::move(brush));
+    }
+    CHECK_FALSE(applySettledBrushes(map, {}));
+    CHECK(serializeSelectedNodes(map) == before);
+    REQUIRE(applySettledBrushes(map, settled));
+    CHECK(map.selection().brushes == selected);
+    CHECK(first->parent() == parent);
+    CHECK(second->parent() == parent);
+    const auto after = serializeSelectedNodes(map);
+    CHECK(after != before);
+    map.undoCommand();
+    CHECK(serializeSelectedNodes(map) == before);
+    map.redoCommand();
+    CHECK(serializeSelectedNodes(map) == after);
+    auto otherFixture = MapFixture{};
+    auto& other = otherFixture.create({.mapFormat = format});
+    REQUIRE(paste(other, after) == PasteType::Node);
+    CHECK(serializeSelectedNodes(other) == after);
+  }
+
+  SECTION("replaceWithFracture")
+  {
+    const auto format = GENERATE(MapFormat::Standard, MapFormat::Valve);
+    auto& map = fixture.create({.mapFormat = format});
+    auto* original = createBrushNode(map);
+    auto* parent = map.editorContext().currentLayer();
+    REQUIRE(addNodes(map, {{parent, {original}}}).size() == 1);
+    selectNodes(map, {original});
+    const auto before = serializeSelectedNodes(map);
+    const auto childCount = parent->childCount();
+    const auto fragments = fractureBrush(
+      original->brush(), map.worldBounds(), format, BrushFaceAttributes{"inside"}, 8, 17);
+    REQUIRE(fragments);
+    REQUIRE(replaceWithFracture(map, fragments.value()));
+    REQUIRE(map.selection().brushes.size() == 8);
+    CHECK(parent->childCount() == childCount + 7);
+    for (const auto* node : map.selection().brushes)
+    {
+      CHECK(node->parent() == parent);
+    }
+    const auto after = serializeSelectedNodes(map);
+    map.undoCommand();
+    CHECK(parent->childCount() == childCount);
+    CHECK(serializeSelectedNodes(map) == before);
+    map.redoCommand();
+    CHECK(serializeSelectedNodes(map) == after);
+
+    // Exercise the real map writer/parser, not a bespoke serialization format.
+    auto otherFixture = MapFixture{};
+    auto& other = otherFixture.create({.mapFormat = format});
+    REQUIRE(paste(other, after) == PasteType::Node);
+    REQUIRE(other.selection().brushes.size() == 8);
+    CHECK(serializeSelectedNodes(other) == after);
+  }
+
+  SECTION("Fracture func_wall fragments remain brush-selected and undoable")
+  {
+    auto& map = fixture.create();
+    auto* original = createBrushNode(map);
+    auto* parent = map.editorContext().currentLayer();
+    REQUIRE(addNodes(map, {{parent, {original}}}).size() == 1);
+    selectNodes(map, {original});
+    const auto before = serializeSelectedNodes(map);
+    const auto fragments = fractureBrush(
+      original->brush(),
+      map.worldBounds(),
+      map.worldNode().mapFormat(),
+      BrushFaceAttributes{"inside"},
+      8,
+      17);
+    REQUIRE(fragments);
+    REQUIRE(replaceWithFracture(map, fragments.value(), true));
+    REQUIRE(map.selection().hasOnlyBrushes());
+    REQUIRE(map.selection().brushes.size() == 8);
+    for (const auto* brush : map.selection().brushes)
+    {
+      const auto* entity = dynamic_cast<const EntityNode*>(brush->parent());
+      REQUIRE(entity);
+      CHECK(entity->entity().classname() == "func_wall");
+      CHECK(entity->childCount() == 1);
+      CHECK(entity->parent() == parent);
+    }
+    const auto after = serializeSelectedNodes(map);
+    map.undoCommand();
+    CHECK(serializeSelectedNodes(map) == before);
+    map.redoCommand();
+    CHECK(serializeSelectedNodes(map) == after);
+  }
+
+  SECTION("Perforate selects plugs or remainder and supports undo and redo")
+  {
+    const auto keep = GENERATE(false, true);
+    auto& map = fixture.create();
+    auto* parent = map.editorContext().currentLayer();
+    auto* original =
+      new BrushNode{BrushBuilder{map.worldNode().mapFormat(), map.worldBounds()}
+                      .createCube(256, "stone")
+                      .value()};
+    REQUIRE(addNodes(map, {{parent, {original}}}).size() == 1);
+    const auto face = original->brush().findFace(vm::vec3d{0, 0, 1}).value();
+    selectBrushFaces(map, {{original, face}});
+    const auto childCount = parent->childCount();
+    auto perforation = perforateBrush(
+      original->brush(),
+      face,
+      map.worldBounds(),
+      map.worldNode().mapFormat(),
+      PerforateOptions{});
+    REQUIRE(perforation);
+    const auto remaining = perforation.value().remainder.size();
+    REQUIRE(replaceWithPerforation(map, std::move(perforation).value(), keep));
+    REQUIRE(map.selection().hasOnlyBrushes());
+    CHECK(map.selection().brushes.size() == (keep ? 4 : remaining));
+    CHECK(parent->childCount() == childCount - 1 + remaining + (keep ? 4 : 0));
+    for (const auto* brush : map.selection().brushes)
+    {
+      if (keep)
+      {
+        const auto* entity = dynamic_cast<const EntityNode*>(brush->parent());
+        REQUIRE(entity);
+        CHECK(entity->entity().classname() == "func_wall");
+        CHECK(entity->childCount() == 1);
+      }
+      else
+        CHECK(brush->parent() == parent);
+    }
+    const auto after = serializeSelectedNodes(map);
+    map.undoCommand();
+    CHECK(parent->childCount() == childCount);
+    REQUIRE(map.selection().brushFaces.size() == 1);
+    CHECK(map.selection().brushFaces.front().node() == original);
+    map.redoCommand();
+    CHECK(serializeSelectedNodes(map) == after);
+  }
+
+  SECTION("replaceWithFracture rejects invalid selection without edits")
+  {
+    auto& map = fixture.create();
+    CHECK_FALSE(replaceWithFracture(map, {}));
+    auto* original = createBrushNode(map);
+    REQUIRE(
+      addNodes(map, {{map.editorContext().currentLayer(), {original}}}).size() == 1);
+    selectNodes(map, {original});
+    const auto before = serializeSelectedNodes(map);
+    CHECK_FALSE(replaceWithFracture(map, {original->brush()}));
+    CHECK(serializeSelectedNodes(map) == before);
   }
 
   SECTION("csgHollow")

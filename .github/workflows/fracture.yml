@@ -1,0 +1,85 @@
+name: ReyondBroom Windows build and tests
+
+on:
+  push:
+    branches: [ReyondBroom]
+    paths-ignore:
+      - '**/*.md'
+      - '.github/workflows/release.yml'
+      - 'scripts/release/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.10.*
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Install Pandoc
+        run: choco install pandoc --yes --no-progress
+      - name: Cache dependency builds
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: fracture-vcpkg-windows-${{ hashFiles('vcpkg.json', '.gitmodules', 'vcpkg-overlay-ports/**') }}
+          restore-keys: fracture-vcpkg-windows-
+      - name: Configure
+        shell: pwsh
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+          -DTB_ENABLE_PCH=1
+      - name: Build editor and model tests
+        run: cmake --build build --target TrenchBroom TbMdlLibTest TbUiLibTest --parallel 4 -- -k 0
+      - name: Geometry and map integration tests
+        working-directory: build/lib/TbMdlLib/test
+        run: ./TbMdlLibTest.exe "BrushBevel,BrushFracture,BrushPerforate,BrushSettle,Map_Geometry,Grid,Brush,NodeHandleManager"
+      - name: Tool panels and action tests
+        working-directory: build/lib/TbUiLib/test
+        run: ./TbUiLibTest.exe "FractureDialog,PerforateDialog,SettleDialog,Actions,MapWindow,Geometry tool panels*,Guide screenshot*,Issue browser drops*,Map view bar follows*"
+      - name: Package portable editor
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build -Filter TrenchBroom.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'Editor executable missing' }
+          $dir = $exe.Directory.FullName
+          windeployqt --release --no-translations $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Qt deployment failed' }
+          Copy-Item LICENSE.txt "$dir/LICENSE.txt"
+          Copy-Item docs "$dir/docs" -Recurse
+          Get-ChildItem -Path README*.md, ULTIMATE*.md, BEVEL*.md, FRACTURE*.md, PERFORATE*.md, SETTLE*.md, THIRD_PARTY_NOTICES*.md, BUILD.md, AGENTS.md | Copy-Item -Destination $dir
+          $bulletLicense = Get-ChildItem build -Filter copyright -Recurse | Where-Object { $_.FullName -match 'share[\\/]bullet3[\\/]copyright$' } | Select-Object -First 1
+          if (-not $bulletLicense) { throw 'Bullet license missing' }
+          Copy-Item $bulletLicense.FullName "$dir/Bullet-LICENSE.txt"
+          $share = $bulletLicense.Directory.Parent.FullName
+          foreach ($notice in Get-ChildItem $share -Filter copyright -Recurse) {
+            $destination = Join-Path "$dir/licenses/vcpkg" $notice.Directory.Name
+            New-Item -ItemType Directory -Force $destination | Out-Null
+            Copy-Item $notice.FullName "$destination/copyright"
+          }
+          $qtVersion = (& qmake -query QT_VERSION).Trim()
+          if ($LASTEXITCODE -ne 0 -or $qtVersion -notmatch '^6\.10\.\d+$') { throw 'Unexpected Qt version' }
+          New-Item -ItemType Directory -Force "$dir/licenses/Qt" | Out-Null
+          foreach ($license in @('LGPL-3.0-only.txt', 'GPL-3.0-only.txt')) {
+            Invoke-WebRequest "https://raw.githubusercontent.com/qt/qtbase/v$qtVersion/LICENSES/$license" -OutFile "$dir/licenses/Qt/$license"
+          }
+          @{ commit = $env:GITHUB_SHA; qt = $qtVersion; source = "https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA" } | ConvertTo-Json | Set-Content "$dir/build-info.json"
+          python scripts/package-windows.py --directory "$dir" --output ReyondBroom-Windows.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime package validation failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReyondBroom-Windows
+          path: ReyondBroom-Windows.zip
+          retention-days: 14

@@ -32,3 +32,4 @@ app/resources/documentation/help/index.html
 /scripts/skybox-mapping-ui.py
 /scripts/skybox-rotate-preview.py
 /scripts/switch-sky-shader-variant.ps1
+/_site/

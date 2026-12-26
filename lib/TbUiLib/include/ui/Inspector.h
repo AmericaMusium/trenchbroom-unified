@@ -30,6 +30,7 @@ class QToolButton;
 namespace tb::ui
 {
 class AppController;
+class EntityListInspector;
 class FaceInspector;
 class MapDocument;
 class MapViewToolBox;
@@ -37,6 +38,7 @@ class MapSettingsDialog;
 class MapViewBar;
 class OutlinerInspector;
 class PluginInspector;
+class PrefabInspector;
 class SyncHeightEventFilter;
 class TabBook;
 class TerrainInspector;
@@ -48,7 +50,8 @@ enum class InspectorPage
   Face = 2,
   Outliner = 3,
   Plugin = 4,
-  Terrain = 5
+  Terrain = 5,
+  Prefabs = 6
 };
 
 class Inspector : public QWidget
@@ -63,6 +66,7 @@ private:
   FaceInspector* m_faceInspector = nullptr;
   OutlinerInspector* m_outlinerInspector = nullptr;
   PluginInspector* m_pluginInspector = nullptr;
+  PrefabInspector* m_prefabInspector = nullptr;
   TerrainInspector* m_terrainInspector = nullptr;
 
   QLabel* m_pageTitle = nullptr;

@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <QString>
 #include <QWidget>
 
 #include "base/NotifierConnection.h"
@@ -63,10 +64,12 @@ public:
   void setMapActionsEnabled(bool enabled);
   EntityBrowserView& view() const;
   void showSettings();
+  void setSelectedEntityDefinition(const std::string& classname);
 
 signals:
   void contentsChanged();
   void createEntityRequested(const QString& classname);
+  void entityDefinitionSelected(const QString& classname);
 
 private:
   void refreshSelection();

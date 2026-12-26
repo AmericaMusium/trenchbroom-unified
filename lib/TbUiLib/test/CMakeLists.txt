@@ -44,6 +44,10 @@ target_sources(TbUiLibTest
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_GoldSrcSpritePreview.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_GlFunctions.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_FlyModeHelper.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_FractureDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_PerforateDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_SettleDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_GeometryToolPanels.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_InputEvent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_IssueBrowserView.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_KeyboardShortcutUtils.cpp

@@ -21,9 +21,12 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QSaveFile>
 #include <QSettings>
 #include <QString>
 #include <QTemporaryDir>
@@ -42,6 +45,7 @@
 #include "ui/CrashReporter.h"
 #include "ui/FileEventFilter.h"
 #include "ui/GlFunctions.h"
+#include "ui/GuideCapture.h"
 #include "ui/QPathUtils.h"
 #include "ui/QPreferenceStore.h"
 #include "ui/RecentDocuments.h"
@@ -67,6 +71,7 @@ struct CommandLineOptions
   bool enableDraftReleaseUpdates = false;
   QStringList fileNames;
   std::optional<UiSnapshotCommandLineOptions> uiSnapshot;
+  std::optional<QString> captureGuide;
 };
 
 void loadTranslations(QApplication& app)
@@ -184,6 +189,10 @@ std::optional<CommandLineOptions> parseCommandLine(QApplication& app)
     QStringList{"ui-snapshot-game-path"},
     "Set the detected game's path while capturing a UI snapshot.",
     "path"};
+  const auto captureGuideOption = QCommandLineOption{
+    QStringList{"capture-guide"},
+    "Capture real editor screenshots using a demo JSON script.",
+    "script"};
 
   parser.addOption(portableOption);
   parser.addOption(draftUpdatesOption);
@@ -191,11 +200,23 @@ std::optional<CommandLineOptions> parseCommandLine(QApplication& app)
   parser.addOption(uiSnapshotThemeOption);
   parser.addOption(uiSnapshotPageOption);
   parser.addOption(uiSnapshotGamePathOption);
+  parser.addOption(captureGuideOption);
   parser.addPositionalArgument("files", "Map files to open.", "[files...]");
   parser.process(app);
 
   auto options = CommandLineOptions{
-    parser.isSet(draftUpdatesOption), parser.positionalArguments(), std::nullopt};
+    parser.isSet(draftUpdatesOption), parser.positionalArguments(), std::nullopt, std::nullopt};
+
+  if (parser.isSet(captureGuideOption))
+  {
+    if (parser.isSet(uiSnapshotOption))
+    {
+      qCritical() << "--capture-guide cannot be combined with --ui-snapshot";
+      return std::nullopt;
+    }
+    options.captureGuide = parser.value(captureGuideOption);
+    return options;
+  }
 
   if (!parser.isSet(uiSnapshotOption))
   {
@@ -337,7 +358,28 @@ int main(int argc, char* argv[])
 
   auto snapshotSettingsDirectory = std::unique_ptr<QTemporaryDir>{};
   auto preferenceFilePath = pathAsQString(SystemPaths::preferenceFilePath());
-  if (commandLineOptions->uiSnapshot)
+  if (commandLineOptions->captureGuide)
+  {
+    // Capture sessions may adjust view preferences, but never write the user's profile.
+    const auto scriptInfo = QFileInfo{*commandLineOptions->captureGuide};
+    const auto captureProfile =
+      scriptInfo.absolutePath() + "/capture-profile/" + scriptInfo.completeBaseName();
+    QDir{}.mkpath(captureProfile);
+    const auto originalPreferences = QFile{preferenceFilePath};
+    if (originalPreferences.open(QIODevice::ReadOnly))
+    {
+      auto snapshot = QSaveFile{captureProfile + "/Preferences.json"};
+      if (snapshot.open(QIODevice::WriteOnly))
+      {
+        snapshot.write(originalPreferences.readAll());
+        snapshot.commit();
+      }
+    }
+    preferenceFilePath = captureProfile + "/Preferences.json";
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, captureProfile);
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+  }
+  else if (commandLineOptions->uiSnapshot)
   {
     snapshotSettingsDirectory = std::make_unique<QTemporaryDir>();
     if (!snapshotSettingsDirectory->isValid())
@@ -352,8 +394,7 @@ int main(int argc, char* argv[])
   }
 
   // PreferenceManager is destroyed by TrenchBroomApp::~TrenchBroomApp()
-  PreferenceManager::createInstance(
-    std::make_unique<QPreferenceStore>(preferenceFilePath));
+  PreferenceManager::createInstance(std::make_unique<QPreferenceStore>(preferenceFilePath));
 
   loadTranslations(app);
 
@@ -398,10 +439,20 @@ int main(int argc, char* argv[])
       [&](const auto& fileNames) { return openFiles(*appController, fileNames); });
   }
 
-  appController->askForAutoUpdates();
-  appController->triggerAutoUpdateCheck();
+  if (!commandLineOptions->captureGuide)
+  {
+    appController->askForAutoUpdates();
+    appController->triggerAutoUpdateCheck();
+  }
 
-  if (!openFiles(*appController, commandLineOptions->fileNames))
+  if (commandLineOptions->captureGuide)
+  {
+    if (!startGuideCapture(*appController, *commandLineOptions->captureGuide))
+    {
+      appController->showWelcomeWindow();
+    }
+  }
+  else if (!openFiles(*appController, commandLineOptions->fileNames))
   {
     appController->showWelcomeWindow();
   }

@@ -967,6 +967,10 @@ typename Polyhedron<T, FP, VP>::Edge* Polyhedron<T, FP, VP>::removeEdge(Edge* ed
 
   const auto edgeWasRemoved = [&]() { return !kdl::ranges::contains(m_edges, edge); };
 
+  const auto edgeWasRemoved = [&]() {
+    return std::ranges::find(m_edges, edge) == m_edges.end();
+  };
+
   // merge f1 into n1:
   if (
     edge->firstFace()->vertexCount() == 3u

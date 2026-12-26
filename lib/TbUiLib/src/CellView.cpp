@@ -681,6 +681,7 @@ void CellView::renderContents(gl::Gl& gl)
   gl.frontFace(GL_CCW);
   renderTitleBackgrounds(gl, y, h);
   renderTitleStrings(gl, y, h);
+  doRenderTitleControls(gl, m_layout, y, h);
   if (!layoutHasCells())
   {
     renderEmptyMessage(gl);
@@ -1098,6 +1099,7 @@ bool CellView::isGroupCollapsed(const Group&) const
   return false;
 }
 void CellView::doToggleGroup(const Group&) {}
+void CellView::doRenderTitleControls(gl::Gl&, Layout&, float, float) {}
 void CellView::doLeftClick(Layout&, float, float) {}
 void CellView::doDoubleClick(Layout&, float, float) {}
 void CellView::doMouseMove(Layout&, float, float) {}

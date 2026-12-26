@@ -288,13 +288,14 @@ void Texture::upload(Gl& gl)
 {
   m_state = std::visit(
     kdl::overload(
-      [&](const TextureLoadedState& textureLoadedState) -> TextureState {
+      [&](TextureLoadedState&& textureLoadedState) -> TextureState {
         // Skip mipmaps and force GL_NEAREST filtering for a hard alpha cutout, to
         // avoid it blurring into a semi-transparent fringe.
         const auto disableMipMaps = m_alphaDomain == img::ImageAlphaDomain::Binary;
         const auto [textureId, useMipmap] = uploadTexture(
           gl, m_format, disableMipMaps, textureLoadedState.buffers, m_width, m_height);
-        return TextureReadyState{textureId, useMipmap};
+        return TextureReadyState{
+          textureId, useMipmap, 0, 0, std::move(textureLoadedState.buffers)};
       },
       [](TextureReadyState textureReadyState) -> TextureState {
         return textureReadyState;
@@ -326,7 +327,9 @@ const std::vector<TextureBuffer>& Texture::buffersIfLoaded() const
       [](const TextureLoadedState& state) -> const std::vector<TextureBuffer>& {
         return state.buffers;
       },
-      [](const TextureReadyState&) -> const std::vector<TextureBuffer>& { return empty; },
+      [](const TextureReadyState& state) -> const std::vector<TextureBuffer>& {
+        return state.buffers;
+      },
       [](const TextureDroppedState&) -> const std::vector<TextureBuffer>& {
         return empty;
       }),

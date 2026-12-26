@@ -47,6 +47,7 @@ protected:
   using Cell = LayoutCell;
 
   void resizeLayout(float width);
+  QRect visibleRect() const;
 
 private:
   Layout m_layout;
@@ -132,7 +133,6 @@ private:
   bool updateTooltip(QHelpEvent* event);
 
 private:
-  QRect visibleRect() const;
   void renderContents(gl::Gl& gl) override;
   void setupGL(gl::Gl& gl);
 
@@ -150,6 +150,7 @@ private:
   virtual bool isGroupCollapsible(const Group& group) const;
   virtual bool isGroupCollapsed(const Group& group) const;
   virtual void doToggleGroup(const Group& group);
+  virtual void doRenderTitleControls(gl::Gl& gl, Layout& layout, float y, float height);
   virtual void doLeftClick(Layout& layout, float x, float y);
   virtual void doDoubleClick(Layout& layout, float x, float y);
   virtual void doMouseMove(Layout& layout, float x, float y);

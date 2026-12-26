@@ -131,6 +131,10 @@ void EntityBrowser::createGui()
     &EntityBrowserView::definitionSelected,
     this,
     &EntityBrowser::refreshSelection);
+  connect(m_view, &EntityBrowserView::definitionSelected, this, [this] {
+    emit entityDefinitionSelected(
+      QString::fromStdString(m_view->selectedDefinitionName()));
+  });
   connect(m_view, &EntityBrowserView::definitionsChanged, this, [this] {
     refreshSelection();
     emit contentsChanged();
@@ -204,5 +208,13 @@ void EntityBrowser::connectObservers()
   m_notifierConnection += m_document->commandUndoneNotifier.connect(updateUsage);
   m_notifierConnection += m_document->map().selectionDidChangeNotifier.connect(
     [this](const auto&) { refreshSelection(); });
+}
+
+void EntityBrowser::setSelectedEntityDefinition(const std::string& classname)
+{
+  if (m_view)
+  {
+    m_view->selectDefinition(classname);
+  }
 }
 } // namespace tb::ui

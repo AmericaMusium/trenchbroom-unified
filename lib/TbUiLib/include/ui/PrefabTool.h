@@ -22,16 +22,20 @@
 #include "ui/Tool.h"
 
 #include "vm/bbox.h"
+#include "vm/plane.h"
+#include "vm/ray.h"
 #include "vm/vec.h"
 
 #include <filesystem>
 #include <functional>
 #include <optional>
+#include <string>
 
 namespace tb::mdl
 {
 class Map;
 class Node;
+class PickResult;
 } // namespace tb::mdl
 
 namespace tb::ui
@@ -61,6 +65,12 @@ private:
   size_t m_previewVersion = 0;
   PrefabMaterialImportCallback m_materialImportCallback;
 
+  // Reyond payload-spawn state (PrefabInspector / GuideCapture prefabs).
+  std::vector<mdl::Node*> m_prefabNodes;
+  vm::bbox3d m_referenceBounds;
+  std::optional<vm::plane3d> m_lockedPlacementPlane;
+
+
 public:
   using PlacementDelta = std::function<vm::vec3d(
     mdl::Map&, const InputState&, const vm::bbox3d&, const vm::bbox3d&)>;
@@ -83,6 +93,19 @@ public:
     const std::filesystem::path& path,
     const InputState& inputState,
     const PlacementDelta& placementDelta);
+
+  // Spawns the prefab serialized in `payload` (prefix "prefab\n") into the map
+  // inside a long-running transaction; position it with updatePrefabPosition* and
+  // finish with commitPrefab() or cancel with removePrefab().
+  bool createPrefab(const std::string& payload);
+  void removePrefab();
+  void commitPrefab();
+  void updatePrefabPosition2D(const vm::ray3d& pickRay);
+  void updatePrefabPosition3D(
+    const vm::ray3d& pickRay, const mdl::PickResult& pickResult);
+
+private:
+  bool prefabActive() const;
 };
 
 } // namespace tb::ui

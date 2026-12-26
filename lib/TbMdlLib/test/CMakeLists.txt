@@ -8,6 +8,10 @@ target_sources(TbMdlLibTest PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_Brush.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushBuilder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushFace.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushFracture.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushBevel.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushPerforate.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushSettle.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushNode.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_BrushRendererBrushCache.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tst_CommandProcessor.cpp

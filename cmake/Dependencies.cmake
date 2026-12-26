@@ -3,6 +3,7 @@ include(cmake/CPM.cmake)
 include(cmake/dependencies/CompilerConfig.cmake)
 
 include(cmake/dependencies/assimp.cmake)
+include(cmake/dependencies/bullet.cmake)
 include(cmake/dependencies/catch2.cmake)
 include(cmake/dependencies/cpptrace.cmake)
 include(cmake/dependencies/ctre.cmake)

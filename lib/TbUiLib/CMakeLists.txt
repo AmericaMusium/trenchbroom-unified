@@ -62,6 +62,9 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AssetPreviewProvider.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CatalogModelPreview.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CatalogAssetDrop.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ArrayTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AssembleBrushTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AssembleBrushToolController3D.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AutoSizeTableRows.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BitmapButton.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BuiltinAssetLibrary.cpp
@@ -100,6 +103,11 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ControlListBox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CrashDialog.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CrashReporter.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BezierBendTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BezierBendToolController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/CreateBrushesToolBase.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/CreateEntityTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/CreateEntityToolController.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CurrentGameIndicator.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CyclingMapView.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/DialogButtonLayout.cpp
@@ -113,6 +121,8 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityBrowser.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityBrowserView.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityDefinitionFileChooser.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityInspector.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityListInspector.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityPropertyEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SelectionPropertyEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GoldSrcEntityMotion.cpp
@@ -124,6 +134,11 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/EntityPropertyTable.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FaceAttribsEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FaceInspector.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FaceTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FractureDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PerforateDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SettleDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FaceToolController.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FileDialogDefaultDir.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FileEventFilter.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FileLogger.cpp
@@ -140,6 +155,9 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GameEngineProfileManager.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GameListBox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GamesPreferencePane.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GestureTracker.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GeneratorTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GuideCapture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GetVersion.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GlFunctions.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GlQt.cpp
@@ -203,6 +221,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpSettingsWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ExtensionsPreferencePane.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GeneralPreferencePane.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ModelBrushImporter.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ModEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ModelBrowser.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ModelBrowserView.cpp
@@ -245,6 +264,13 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PlayModeWorld.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PlayModeHltoolsMap.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PlayModeHltoolsMap.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/OnePaneMapView.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PickRequest.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PolygonCutTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PolygonCutToolController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PrefabInspector.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PrefabTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PrefabToolController.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PopupButton.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PopupWindow.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/PrefabAsset.cpp
@@ -296,8 +322,21 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SearchBox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SearchHelpPopup.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SearchPanel.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SweepToolUtils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/RockGeneratorDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ScaleTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ScaleToolController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SelectionTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SetBrushFaceAttributesTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SculptTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SculptToolController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ShearTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ShearToolController.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KeyboardShortcutUtils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SubdivisionTool.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SignalDelayer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SymmetryTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SymmetryToolController.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SliderWithLabel.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartChoiceEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartColorEditor.cpp
@@ -318,6 +357,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SystemPaths.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/TabBar.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/TabBook.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/TerrainGeneratorDialog.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/TextOutputAdapter.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Theme.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ThemeRegistry.cpp
@@ -329,6 +369,19 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UiSnapshot.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UvEditor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UvView.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ToolChain.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ToolController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/TwoPaneMapView.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UnitySyncDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVCameraTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVEditor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVOffsetTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVOriginTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVRotateTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVScaleTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVShearTool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVView.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/UVViewHelper.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UpdateConfig.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UpdateNotifications.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UpdatePreferencePane.cpp
@@ -370,6 +423,9 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/AssetPreviewProvider.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CatalogModelPreview.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CatalogAssetDrop.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ArrayTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/AssembleBrushTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/AssembleBrushToolController3D.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/AutoSizeTableRows.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/BitmapButton.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/BuiltinAssetLibrary.h
@@ -407,6 +463,11 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ControlListBox.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CrashDialog.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CrashReporter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/BezierBendTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/BezierBendToolController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CreateBrushesToolBase.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CreateEntityTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CreateEntityToolController.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CurrentGameIndicator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/CyclingMapView.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/DialogButtonLayout.h
@@ -420,6 +481,8 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityBrowser.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityBrowserView.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityDefinitionFileChooser.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityInspector.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityListInspector.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/EntityPropertyEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SelectionPropertyEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/GoldSrcEntityMotion.h
@@ -502,6 +565,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/McpSettingsWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ExtensionsPreferencePane.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/GeneralPreferencePane.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModelBrushImporter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModelBrowser.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModelBrowserView.h
@@ -544,6 +608,13 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PlayModeTimeline.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PlayModeTravel.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PlayModeWorld.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/OnePaneMapView.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PickRequest.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PolygonCutTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PolygonCutToolController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PrefabInspector.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PrefabTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PrefabToolController.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PopupButton.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PopupWindow.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/PrefabAsset.h
@@ -594,8 +665,20 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SearchBox.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SearchHelpPopup.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SearchPanel.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SweepToolUtils.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/RockGeneratorDialog.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ScaleTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ScaleToolController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SelectionTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SetBrushFaceAttributesTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SculptTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SculptToolController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ShearTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ShearToolController.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/KeyboardShortcutUtils.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SignalDelayer.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SymmetryTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SymmetryToolController.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SliderWithLabel.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SmartChoiceEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SmartColorEditor.h
@@ -616,6 +699,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/SystemPaths.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/TabBar.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/TabBook.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/TerrainGeneratorDialog.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/TextOutputAdapter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/Theme.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ThemeRegistry.h
@@ -627,6 +711,19 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UiSnapshot.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UvEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UvView.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ToolChain.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ToolController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/TwoPaneMapView.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UnitySyncDialog.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVCameraTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVEditor.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVOffsetTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVOriginTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVRotateTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVScaleTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVShearTool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVView.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UVViewHelper.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UpdateConfig.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UpdateNotifications.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/UpdatePreferencePane.h
@@ -647,6 +744,7 @@ target_link_libraries(TbUiLib
     CompilerConfig
     PrecompileQtHeaders
     PrecompileStdHeaders
+    assimp::assimp
     cpptrace::cpptrace
     pybind11::embed
     Python3::Python

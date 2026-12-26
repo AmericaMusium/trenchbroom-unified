@@ -100,14 +100,15 @@ PopulateMenuResult populateMenuBar(
   auto result = PopulateMenuResult{};
   QMenu* currentMenu = nullptr;
 
-  actionManager.visitMainMenu(kdl::overload(
-    [&](const MenuSeparator&) {
-      contract_assert(currentMenu != nullptr);
+  actionManager.visitMainMenu(
+    kdl::overload(
+      [&](const MenuSeparator&) {
+        contract_assert(currentMenu != nullptr);
 
-      currentMenu->addSeparator();
-    },
-    [&](const MenuAction& actionItem) {
-      contract_assert(currentMenu);
+        currentMenu->addSeparator();
+      },
+      [&](const MenuAction& actionItem) {
+        contract_assert(currentMenu);
 
       auto& qtAction =
         findOrCreateQtAction(actionMap, actionItem.action, triggerFn, &qtMenuBar);
@@ -146,14 +147,14 @@ PopulateMenuResult populateMenuBar(
         currentMenu = currentMenu->addMenu(translateUiText(menu.name));
       }
 
-      if (menu.entryType == MenuEntryType::RecentDocuments)
-      {
-        result.recentDocumentsMenu = currentMenu;
-      }
+        if (menu.entryType == MenuEntryType::RecentDocuments)
+        {
+          result.recentDocumentsMenu = currentMenu;
+        }
 
-      menu.visitEntries(thisLambda);
-      currentMenu = parentMenu;
-    }));
+        menu.visitEntries(thisLambda);
+        currentMenu = parentMenu;
+      }));
 
   return result;
 }

@@ -33,6 +33,8 @@
 
 namespace tb::mdl
 {
+class Brush;
+struct Perforation;
 class Map;
 class Node;
 
@@ -99,12 +101,21 @@ bool snapVertices(Map& map, double snapTo);
 
 bool csgConvexMerge(Map& map);
 bool csgConvexMerge(Map& map, const std::string& commandName);
+bool convertTriangulatedBrushes(Map& map);
 bool csgSubtract(Map& map);
 bool csgSubtract(Map& map, const std::string& commandName);
+bool csgSubtract2(Map& map);
 bool csgIntersect(Map& map);
 bool csgIntersect(Map& map, const std::string& commandName);
 bool csgHollow(Map& map);
 bool csgHollow(Map& map, const std::string& commandName);
+
+// Replaces exactly one selected brush, keeping its parent and selecting the pieces.
+bool replaceWithFracture(Map& map, std::vector<Brush> fragments, bool funcWalls = false);
+bool replaceWithPerforation(Map& map, Perforation perforation, bool keepPlugs);
+
+// Updates brushes in selection order without replacing nodes or their metadata.
+bool applySettledBrushes(Map& map, std::vector<Brush> brushes);
 
 bool extrudeBrushes(
   Map& map, const std::vector<vm::polygon3d>& faces, const vm::vec3d& delta);

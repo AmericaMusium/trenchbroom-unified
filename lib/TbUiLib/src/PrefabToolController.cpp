@@ -41,6 +41,7 @@
 #include "vm/plane.h"
 #include "vm/vec.h"
 
+#include <functional>
 #include <optional>
 
 namespace tb::ui
@@ -62,6 +63,13 @@ std::optional<DropPayload> parseDropPayload(const std::string& payload)
     return std::nullopt;
   }
   return DropPayload{payload.substr(0, separatorPos), payload.substr(separatorPos + 1)};
+}
+
+constexpr auto PrefabPayloadPrefix = "prefab\n";
+
+bool isPrefabPayload(const std::string& payload)
+{
+  return payload.rfind(PrefabPayloadPrefix, 0) == 0;
 }
 
 void addNodeRecursive(render::ObjectRenderer& renderer, mdl::Node& node)
@@ -136,6 +144,47 @@ public:
     m_tool.refreshViews();
   }
 };
+
+class PrefabSpawnDropTracker : public DropTracker
+{
+private:
+  using UpdatePrefabPosition = std::function<void(const InputState&, PrefabTool&)>;
+
+  PrefabTool& m_tool;
+  UpdatePrefabPosition m_updatePrefabPosition;
+
+public:
+  PrefabSpawnDropTracker(
+    const InputState& inputState,
+    PrefabTool& tool,
+    UpdatePrefabPosition updatePrefabPosition)
+    : m_tool{tool}
+    , m_updatePrefabPosition{std::move(updatePrefabPosition)}
+  {
+    m_updatePrefabPosition(inputState, m_tool);
+  }
+
+  bool move(const InputState& inputState) override
+  {
+    m_updatePrefabPosition(inputState, m_tool);
+    m_tool.refreshViews();
+    return true;
+  }
+
+  bool drop(const InputState&) override
+  {
+    m_tool.commitPrefab();
+    m_tool.refreshViews();
+    return true;
+  }
+
+  void leave(const InputState&) override
+  {
+    m_tool.removePrefab();
+    m_tool.refreshViews();
+  }
+};
+
 
 vm::vec3d placementDelta2D(
   mdl::Map& map,
@@ -216,14 +265,25 @@ const Tool& PrefabToolController::tool() const
 bool PrefabToolController::shouldAcceptDrop(
   const InputState&, const std::string& payload) const
 {
+  if (isPrefabPayload(payload))
+  {
+    return true;
+  }
+
   const auto parsedPayload = parseDropPayload(payload);
   return parsedPayload && parsedPayload->type == "prefab"
          && m_tool.canPlacePrefab(parsedPayload->value);
 }
 
 std::unique_ptr<DropTracker> PrefabToolController::acceptDrop(
-  const InputState&, const std::string& payload)
+  const InputState& inputState, const std::string& payload)
 {
+  if (isPrefabPayload(payload))
+  {
+    return m_tool.createPrefab(payload) ? createPrefabSpawnTracker(inputState)
+                                        : nullptr;
+  }
+
   const auto parsedPayload = parseDropPayload(payload);
   if (!parsedPayload || parsedPayload->type != "prefab")
   {
@@ -312,6 +372,24 @@ std::unique_ptr<DropTracker> PrefabToolController3D::createDropTracker(
       const auto& bounds,
       const auto& referenceBounds) {
       return placementDelta3D(map, inputState, bounds, referenceBounds);
+    });
+}
+
+std::unique_ptr<DropTracker> PrefabToolController2D::createPrefabSpawnTracker(
+  const InputState& inputState) const
+{
+  return std::make_unique<PrefabSpawnDropTracker>(
+    inputState, prefabTool(), [](const InputState& is, PrefabTool& tool) {
+      tool.updatePrefabPosition2D(is.pickRay());
+    });
+}
+
+std::unique_ptr<DropTracker> PrefabToolController3D::createPrefabSpawnTracker(
+  const InputState& inputState) const
+{
+  return std::make_unique<PrefabSpawnDropTracker>(
+    inputState, prefabTool(), [](const InputState& is, PrefabTool& tool) {
+      tool.updatePrefabPosition3D(is.pickRay(), is.pickResult());
     });
 }
 

@@ -72,6 +72,8 @@ private:
 
   virtual std::unique_ptr<DropTracker> createDropTracker(
     std::filesystem::path prefabPath) const = 0;
+  virtual std::unique_ptr<DropTracker> createPrefabSpawnTracker(
+    const InputState& inputState) const = 0;
   void validatePreviewRenderer() const;
 };
 
@@ -83,6 +85,8 @@ public:
 private:
   std::unique_ptr<DropTracker> createDropTracker(
     std::filesystem::path prefabPath) const override;
+  std::unique_ptr<DropTracker> createPrefabSpawnTracker(
+    const InputState& inputState) const override;
 };
 
 class PrefabToolController3D : public PrefabToolController
@@ -93,6 +97,8 @@ public:
 private:
   std::unique_ptr<DropTracker> createDropTracker(
     std::filesystem::path prefabPath) const override;
+  std::unique_ptr<DropTracker> createPrefabSpawnTracker(
+    const InputState& inputState) const override;
 };
 
 } // namespace tb::ui

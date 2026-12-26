@@ -49,19 +49,6 @@ namespace tb::ui
 {
 namespace
 {
-
-std::optional<float> iconSizeForComboIndex(QComboBox* combo, const int index)
-{
-  if (!combo || index < 0)
-  {
-    return std::nullopt;
-  }
-
-  auto ok = false;
-  const auto value = combo->itemData(index).toFloat(&ok);
-  return ok ? std::optional<float>{value} : std::nullopt;
-}
-
 } // namespace
 
 MaterialBrowser::MaterialBrowser(

@@ -185,6 +185,13 @@
   - Identify edge cases or exception handling that lack test coverage.
 - **Reference coverage in commit messages**: When submitting test improvements motivated by coverage analysis, mention that coverage-guided testing was used to identify gaps.
 
+## Documentation and language
+- Maintain English documentation first; English is the authoritative version.
+- Keep Russian translations in matching `*.ru.md` files and update them with the English originals.
+- Link English first and Russian second from documentation entry points.
+- Write all source-code comments and developer-facing identifiers in English.
+- Preserve upstream attribution, licensing and existing third-party notices.
+
 ## Code style
 - Format changes with clang-format. The repository style is defined in /.clang-format.
 - Respect the existing include ordering rules from /.clang-format. In particular, Qt headers must come first.

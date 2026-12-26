@@ -28,7 +28,9 @@
 #include "mdl/Selection.h"
 #include "prefs/Preferences.h"
 #include "ui/ActionExecutionContext.h"
+#include "ui/ArrayTool.h"
 #include "ui/AssembleBrushTool.h"
+#include "ui/BezierBendTool.h"
 #include "ui/ChamferTool.h"
 #include "ui/ChamferToolPage.h"
 #include "ui/ClipTool.h"
@@ -46,14 +48,18 @@
 #include "ui/MapDocument.h"
 #include "ui/MoveObjectsTool.h"
 #include "ui/PathTool.h"
+#include "ui/PolygonCutTool.h"
 #include "ui/PrefabTool.h"
 #include "ui/RotateTool.h"
 #include "ui/RotateToolPage.h"
 #include "ui/ScaleTool.h"
 #include "ui/ScaleToolPage.h"
+#include "ui/SculptTool.h"
 #include "ui/ShearTool.h"
+#include "ui/SubdivisionTool.h"
 #include "ui/SweepTool.h"
 #include "ui/SweepToolPage.h"
+#include "ui/SymmetryTool.h"
 #include "ui/TerrainPreviewRenderer.h"
 #include "ui/TerrainTool.h"
 #include "ui/VertexTool.h"
@@ -64,7 +70,6 @@
 
 namespace tb::ui
 {
-
 MapViewToolBox::MapViewToolBox(MapDocument& document, QStackedLayout* toolPages)
   : m_document{document}
   , m_lightmapPreview{std::make_unique<LightmapPreview>(document)}
@@ -161,6 +166,21 @@ ChamferTool& MapViewToolBox::chamferTool()
   return KDL_CONST_OVERLOAD(chamferTool());
 }
 
+ArrayTool& MapViewToolBox::arrayTool()
+{
+  return *m_arrayTool;
+}
+
+BezierBendTool& MapViewToolBox::bezierBendTool()
+{
+  return *m_bezierBendTool;
+}
+
+PolygonCutTool& MapViewToolBox::polygonCutTool()
+{
+  return *m_polygonCutTool;
+}
+
 const AssembleBrushTool& MapViewToolBox::assembleBrushTool() const
 {
   return *m_assembleBrushTool;
@@ -184,6 +204,11 @@ CreateEntityTool& MapViewToolBox::createEntityTool()
 const DrawShapeTool& MapViewToolBox::drawShapeTool() const
 {
   return *m_drawShapeTool;
+}
+
+PrefabTool& MapViewToolBox::prefabTool()
+{
+  return *m_prefabTool;
 }
 
 DrawShapeTool& MapViewToolBox::drawShapeTool()
@@ -236,6 +261,11 @@ const ScaleTool& MapViewToolBox::scaleTool() const
   return *m_scaleTool;
 }
 
+SculptTool& MapViewToolBox::sculptTool()
+{
+  return *m_sculptTool;
+}
+
 ScaleTool& MapViewToolBox::scaleTool()
 {
   return KDL_CONST_OVERLOAD(scaleTool());
@@ -244,6 +274,16 @@ ScaleTool& MapViewToolBox::scaleTool()
 const ShearTool& MapViewToolBox::shearTool() const
 {
   return *m_shearTool;
+}
+
+SubdivisionTool& MapViewToolBox::subdivisionTool()
+{
+  return *m_subdivisionTool;
+}
+
+SymmetryTool& MapViewToolBox::symmetryTool()
+{
+  return *m_symmetryTool;
 }
 
 ShearTool& MapViewToolBox::shearTool()
@@ -284,11 +324,6 @@ FaceTool& MapViewToolBox::faceTool()
 PathTool& MapViewToolBox::pathTool()
 {
   return *m_pathTool;
-}
-
-PrefabTool& MapViewToolBox::prefabTool()
-{
-  return *m_prefabTool;
 }
 
 const ControlPointTool& MapViewToolBox::controlPointTool() const
@@ -390,6 +425,129 @@ bool MapViewToolBox::canToggleRotateTool() const
 {
   const auto& map = m_document.map();
   return rotateToolActive() || map.selection().hasNodes();
+}
+
+void MapViewToolBox::togglePolygonCutTool()
+{
+  if (
+    m_polygonCutTool->active()
+    && m_polygonCutTool->toolMode() != PolygonCutTool::ToolMode::Cut)
+  {
+    toggleTool(polygonCutTool());
+    m_polygonCutTool->setToolMode(PolygonCutTool::ToolMode::Cut);
+    toggleTool(polygonCutTool());
+    return;
+  }
+
+  m_polygonCutTool->setToolMode(PolygonCutTool::ToolMode::Cut);
+  toggleTool(polygonCutTool());
+}
+
+bool MapViewToolBox::polygonCutToolActive() const
+{
+  return m_polygonCutTool->active()
+         && m_polygonCutTool->toolMode() == PolygonCutTool::ToolMode::Cut;
+}
+
+void MapViewToolBox::performPolygonCut()
+{
+  contract_pre(polygonCutToolActive());
+
+  m_polygonCutTool->performCut();
+}
+
+void MapViewToolBox::togglePolygonSpawnTool()
+{
+  if (
+    m_polygonCutTool->active()
+    && m_polygonCutTool->toolMode() != PolygonCutTool::ToolMode::SpawnBrush)
+  {
+    toggleTool(polygonCutTool());
+    m_polygonCutTool->setToolMode(PolygonCutTool::ToolMode::SpawnBrush);
+    toggleTool(polygonCutTool());
+    return;
+  }
+
+  m_polygonCutTool->setToolMode(PolygonCutTool::ToolMode::SpawnBrush);
+  toggleTool(polygonCutTool());
+}
+
+bool MapViewToolBox::polygonSpawnToolActive() const
+{
+  return m_polygonCutTool->active()
+         && m_polygonCutTool->toolMode() == PolygonCutTool::ToolMode::SpawnBrush;
+}
+
+void MapViewToolBox::performPolygonSpawn()
+{
+  contract_pre(polygonSpawnToolActive());
+
+  m_polygonCutTool->performSpawnBrush();
+}
+
+bool MapViewToolBox::undoActiveToolStep()
+{
+  if (bevelToolActive())
+    return true;
+  if (anyGeneratorToolActive())
+  {
+    // A generator owns its source brushes until Apply or Cancel.
+    return true;
+  }
+
+  if (m_polygonCutTool->active() && m_polygonCutTool->hasPoints())
+  {
+    if (m_polygonCutTool->removeLastPoint())
+    {
+      if (!m_polygonCutTool->hasPoints())
+      {
+        m_polygonCutTool->reset();
+      }
+      return true;
+    }
+  }
+
+  if (m_faceTool->spinToolActive())
+  {
+    if (m_faceTool->undoSpinStep())
+    {
+      updateEditorContext();
+      updateToolPage();
+    }
+    return true;
+  }
+
+  if (m_bezierBendTool->active())
+  {
+    if (m_bezierBendTool->undoBendStep())
+    {
+      updateEditorContext();
+      updateToolPage();
+    }
+    return true;
+  }
+
+  if (m_arrayTool->active())
+  {
+    if (m_arrayTool->undoStep())
+    {
+      updateEditorContext();
+      updateToolPage();
+    }
+    return true;
+  }
+
+  if (m_subdivisionTool->active())
+  {
+    if (m_subdivisionTool->undoStep())
+    {
+      updateEditorContext();
+      updateToolPage();
+    }
+    return true;
+  }
+
+  return false;
 }
 
 void MapViewToolBox::toggleRotateTool()
@@ -506,6 +664,104 @@ bool MapViewToolBox::canToggleShearTool() const
   return shearToolActive() || map.selection().hasNodes();
 }
 
+void MapViewToolBox::toggleSculptTool()
+{
+  toggleTool(sculptTool());
+  updateEditorContext();
+  updateToolPage();
+}
+
+void MapViewToolBox::toggleGeneratorTool(const GeneratorTool::Kind kind)
+{
+  toggleTool(*m_generatorTools[static_cast<size_t>(kind)]);
+}
+
+bool MapViewToolBox::canToggleGeneratorTool(const GeneratorTool::Kind kind) const
+{
+  return m_generatorTools[static_cast<size_t>(kind)]->canActivate();
+}
+
+bool MapViewToolBox::generatorToolActive(const GeneratorTool::Kind kind) const
+{
+  return m_generatorTools[static_cast<size_t>(kind)]->active();
+}
+
+bool MapViewToolBox::anyGeneratorToolActive() const
+{
+  return std::ranges::any_of(
+    m_generatorTools, [](const auto& tool) { return tool->active(); });
+}
+
+bool MapViewToolBox::parameterToolActive() const
+{
+  return anyGeneratorToolActive() || sculptToolActive() || arrayToolActive()
+         || subdivisionToolActive() || bezierBendToolActive() || bevelToolActive()
+         || insetToolActive() || spinToolActive() || polygonCutToolActive()
+         || polygonSpawnToolActive();
+}
+
+bool MapViewToolBox::canToggleSculptTool() const
+{
+  return true;
+}
+
+bool MapViewToolBox::sculptToolActive() const
+{
+  return m_sculptTool->active();
+}
+
+void MapViewToolBox::toggleArrayTool()
+{
+  toggleTool(arrayTool());
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleArrayTool() const
+{
+  return m_arrayTool->active() || m_arrayTool->canAttachToSelection();
+}
+
+bool MapViewToolBox::arrayToolActive() const
+{
+  return m_arrayTool->active();
+}
+
+void MapViewToolBox::applyArrayTool()
+{
+  contract_pre(arrayToolActive());
+
+  m_arrayTool->apply();
+  updateEditorContext();
+  updateToolPage();
+}
+
+void MapViewToolBox::toggleSubdivisionTool()
+{
+  toggleTool(subdivisionTool());
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleSubdivisionTool() const
+{
+  return m_subdivisionTool->active() || m_subdivisionTool->canAttachToSelection();
+}
+
+bool MapViewToolBox::subdivisionToolActive() const
+{
+  return m_subdivisionTool->active();
+}
+
+void MapViewToolBox::applySubdivisionTool()
+{
+  contract_pre(subdivisionToolActive());
+
+  m_subdivisionTool->apply();
+  updateEditorContext();
+  updateToolPage();
+}
+
 void MapViewToolBox::toggleShearTool()
 {
   if (canToggleShearTool())
@@ -524,6 +780,61 @@ bool MapViewToolBox::canToggleAnyVertexTool() const
   const auto& map = m_document.map();
   return vertexToolActive() || edgeToolActive() || faceToolActive() || chamferToolActive()
          || map.selection().hasOnlyBrushes();
+}
+
+void MapViewToolBox::toggleSymmetryTool()
+{
+  if (m_symmetryToolPanelSelected && !m_symmetryTool->sourceSelected())
+  {
+    m_symmetryToolPanelSelected = false;
+    if (m_symmetryTool->active() && !m_symmetryTool->modifierActive())
+    {
+      m_symmetryTool->deactivate();
+      toolDeactivatedNotifier(symmetryTool());
+    }
+  }
+  else
+  {
+    m_symmetryToolPanelSelected = true;
+    if (!m_symmetryTool->active() && m_symmetryTool->activate())
+    {
+      toolActivatedNotifier(symmetryTool());
+    }
+  }
+
+  toolHandleSelectionChangedNotifier(symmetryTool());
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleSymmetryTool() const
+{
+  if (m_symmetryTool->hasSource())
+  {
+    return m_symmetryTool->sourceSelected();
+  }
+
+  return m_symmetryTool->canAttachToSelection();
+}
+
+bool MapViewToolBox::symmetryToolActive() const
+{
+  return m_symmetryTool->active();
+}
+
+bool MapViewToolBox::symmetryToolPanelSelected() const
+{
+  return m_symmetryToolPanelSelected || m_symmetryTool->sourceSelected();
+}
+
+bool MapViewToolBox::symmetryModifierActive() const
+{
+  return m_symmetryTool->modifierActive();
+}
+
+bool MapViewToolBox::symmetryRelinkInProgress() const
+{
+  return m_symmetryTool->relinkInProgress();
 }
 
 bool MapViewToolBox::anyVertexToolActive() const
@@ -561,6 +872,54 @@ void MapViewToolBox::toggleEdgeTool()
 bool MapViewToolBox::edgeToolActive() const
 {
   return m_edgeTool->active();
+}
+
+void MapViewToolBox::toggleBevelTool()
+{
+  if (m_edgeTool->bevelToolActive())
+  {
+    m_edgeTool->cancelBevelTool();
+    if (m_edgeTool->active())
+    {
+      toggleTool(edgeTool());
+    }
+  }
+  else
+  {
+    m_edgeTool->prepareBevelSelection();
+    if (!m_edgeTool->active())
+    {
+      toggleTool(edgeTool());
+    }
+    m_edgeTool->activateBevelTool();
+  }
+
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleBevelTool() const
+{
+  return m_edgeTool->bevelToolActive() || m_document.map().selection().hasOnlyBrushes()
+         || m_document.map().selection().hasBrushFaces();
+}
+
+bool MapViewToolBox::bevelToolActive() const
+{
+  return m_edgeTool->bevelToolActive();
+}
+
+void MapViewToolBox::applyBevelTool()
+{
+  contract_pre(bevelToolActive());
+
+  m_edgeTool->applyBevelTool();
+  if (m_edgeTool->active())
+  {
+    toggleTool(edgeTool());
+  }
+  updateEditorContext();
+  updateToolPage();
 }
 
 void MapViewToolBox::toggleFaceTool()
@@ -602,6 +961,124 @@ bool MapViewToolBox::canToggleControlPointTool() const
 {
   const auto& map = m_document.map();
   return controlPointToolActive() || map.selection().hasOnlyPatches();
+}
+
+void MapViewToolBox::toggleInsetTool()
+{
+  if (m_faceTool->insetToolActive())
+  {
+    m_faceTool->cancelInsetTool();
+    if (m_faceTool->active())
+    {
+      toggleTool(faceTool());
+    }
+  }
+  else
+  {
+    if (!m_faceTool->active())
+    {
+      toggleTool(faceTool());
+    }
+    m_faceTool->activateInsetTool();
+  }
+
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleInsetTool() const
+{
+  return m_faceTool->insetToolActive() || m_document.map().selection().hasOnlyBrushes();
+}
+
+bool MapViewToolBox::insetToolActive() const
+{
+  return m_faceTool->insetToolActive();
+}
+
+void MapViewToolBox::applyInsetTool()
+{
+  contract_pre(insetToolActive());
+
+  m_faceTool->applyInsetTool();
+  if (m_faceTool->active())
+  {
+    toggleTool(faceTool());
+  }
+  updateEditorContext();
+  updateToolPage();
+}
+
+void MapViewToolBox::toggleSpinTool()
+{
+  if (m_faceTool->spinToolActive())
+  {
+    m_faceTool->cancelSpinTool();
+    if (m_faceTool->active())
+    {
+      toggleTool(faceTool());
+    }
+  }
+  else
+  {
+    if (!m_faceTool->active())
+    {
+      toggleTool(faceTool());
+    }
+    m_faceTool->activateSpinTool();
+  }
+
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleSpinTool() const
+{
+  return m_faceTool->spinToolActive() || m_document.map().selection().hasOnlyBrushes();
+}
+
+bool MapViewToolBox::spinToolActive() const
+{
+  return m_faceTool->spinToolActive();
+}
+
+void MapViewToolBox::applySpinTool(const bool snapVerticesToInteger)
+{
+  contract_pre(spinToolActive());
+
+  m_faceTool->applySpinTool(snapVerticesToInteger);
+  if (m_faceTool->active())
+  {
+    toggleTool(faceTool());
+  }
+  updateEditorContext();
+  updateToolPage();
+}
+
+void MapViewToolBox::toggleBezierBendTool()
+{
+  toggleTool(bezierBendTool());
+  updateEditorContext();
+  updateToolPage();
+}
+
+bool MapViewToolBox::canToggleBezierBendTool() const
+{
+  return m_bezierBendTool->active() || m_bezierBendTool->canAttachToSelection();
+}
+
+bool MapViewToolBox::bezierBendToolActive() const
+{
+  return m_bezierBendTool->active();
+}
+
+void MapViewToolBox::applyBezierBendTool()
+{
+  contract_pre(bezierBendToolActive());
+
+  m_bezierBendTool->applyBendTool();
+  updateEditorContext();
+  updateToolPage();
 }
 
 void MapViewToolBox::toggleControlPointTool()
@@ -675,53 +1152,84 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
 
   m_clipTool = std::make_unique<ClipTool>(m_document);
   m_chamferTool = std::make_unique<ChamferTool>(m_document);
+  m_arrayTool = std::make_unique<ArrayTool>(m_document);
+  m_bezierBendTool = std::make_unique<BezierBendTool>(m_document);
+  m_polygonCutTool = std::make_unique<PolygonCutTool>(m_document);
   m_assembleBrushTool = std::make_unique<AssembleBrushTool>(m_document);
   m_createEntityTool = std::make_unique<CreateEntityTool>(m_document);
   m_drawShapeTool = std::make_unique<DrawShapeTool>(m_document);
+  m_prefabTool = std::make_unique<PrefabTool>(m_document);
   m_moveObjectsTool = std::make_unique<MoveObjectsTool>(m_document);
   m_extrudeTool = std::make_unique<ExtrudeTool>(m_document);
   m_rotateTool = std::make_unique<RotateTool>(m_document);
   m_sweepTool = std::make_unique<SweepTool>(m_document);
   m_scaleTool = std::make_unique<ScaleTool>(m_document);
+  m_sculptTool = std::make_unique<SculptTool>(m_document);
   m_shearTool = std::make_unique<ShearTool>(m_document);
+  m_subdivisionTool = std::make_unique<SubdivisionTool>(m_document);
+  m_symmetryTool = std::make_unique<SymmetryTool>(m_document);
   m_vertexTool = std::make_unique<VertexTool>(m_document);
   m_edgeTool = std::make_unique<EdgeTool>(m_document);
   m_faceTool = std::make_unique<FaceTool>(m_document);
   m_pathTool = std::make_unique<PathTool>(m_document.map());
-  m_prefabTool = std::make_unique<PrefabTool>(m_document);
   m_controlPointTool = std::make_unique<ControlPointTool>(m_document);
+  for (size_t i = 0; i < m_generatorTools.size(); ++i)
+  {
+    m_generatorTools[i] =
+      std::make_unique<GeneratorTool>(m_document, static_cast<GeneratorTool::Kind>(i));
+  }
 
   addExclusiveToolGroup(
     terrainTool(),
     assembleBrushTool(),
+    *m_generatorTools[0],
+    *m_generatorTools[1],
+    *m_generatorTools[2],
     rotateTool(),
     sweepTool(),
     scaleTool(),
+    sculptTool(),
+    arrayTool(),
+    subdivisionTool(),
     shearTool(),
     controlPointTool(),
     edgeTool(),
     faceTool(),
     chamferTool(),
+    bezierBendTool(),
     clipTool(),
-    pathTool());
+    pathTool(),
+    polygonCutTool());
 
   addExclusiveToolGroup(
     terrainTool(),
     assembleBrushTool(),
     vertexTool(),
     sweepTool(),
+    *m_generatorTools[0],
+    *m_generatorTools[1],
+    *m_generatorTools[2],
     edgeTool(),
     faceTool(),
     chamferTool(),
     controlPointTool(),
     clipTool(),
-    pathTool());
+    pathTool(),
+    sculptTool(),
+    arrayTool(),
+    subdivisionTool(),
+    bezierBendTool(),
+    polygonCutTool());
 
   suppressWhileActive(
     assembleBrushTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(rotateTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(sweepTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(scaleTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
+  suppressWhileActive(sculptTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
+  suppressWhileActive(arrayTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
+  suppressWhileActive(
+    subdivisionTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(shearTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(vertexTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(edgeTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
@@ -729,8 +1237,12 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
   suppressWhileActive(chamferTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(
     controlPointTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
+  suppressWhileActive(
+    bezierBendTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(clipTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   suppressWhileActive(pathTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
+  suppressWhileActive(
+    polygonCutTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
 
   suppressWhileActive(terrainTool(), moveObjectsTool(), extrudeTool(), drawShapeTool());
   addTool(terrainTool());
@@ -738,10 +1250,16 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
   addTool(rotateTool());
   addTool(sweepTool());
   addTool(scaleTool());
+  addTool(sculptTool());
+  addTool(arrayTool());
+  addTool(subdivisionTool());
   addTool(shearTool());
+  addTool(symmetryTool());
+  addTool(bezierBendTool());
   addTool(extrudeTool());
   addTool(assembleBrushTool());
   addTool(clipTool());
+  addTool(polygonCutTool());
   addTool(vertexTool());
   addTool(edgeTool());
   addTool(faceTool());
@@ -751,6 +1269,23 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
   addTool(prefabTool());
   addTool(drawShapeTool());
   addTool(pathTool());
+  for (auto& tool : m_generatorTools)
+  {
+    suppressWhileActive(*tool, moveObjectsTool(), extrudeTool(), drawShapeTool());
+    addTool(*tool);
+  }
+
+  // Reyond tools manage their own option pages inside the tool page stack.
+  symmetryTool().createPage(toolPages);
+  sculptTool().createPage(toolPages);
+  arrayTool().createPage(toolPages);
+  subdivisionTool().createPage(toolPages);
+  bezierBendTool().createPage(toolPages);
+  polygonCutTool().createPage(toolPages);
+  for (auto& tool : m_generatorTools)
+  {
+    tool->createPage(toolPages);
+  }
 
   auto* parent = toolPages->parentWidget();
 
@@ -780,6 +1315,16 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
 
 void MapViewToolBox::connectObservers()
 {
+  for (const auto& tool : m_generatorTools)
+  {
+    m_notifierConnection +=
+      tool->didRequestDeactivateNotifier.connect([this](auto& generator) {
+        if (generator.active())
+        {
+          toggleTool(generator);
+        }
+      });
+  }
   m_notifierConnection +=
     PreferenceManager::instance().preferenceDidChangeNotifier.connect(
       [this](const auto& path) {
@@ -798,10 +1343,64 @@ void MapViewToolBox::connectObservers()
 
   m_notifierConnection += m_document.selectionDidChangeNotifier.connect(
     this, &MapViewToolBox::selectionDidChange);
+
+  m_notifierConnection +=
+    m_symmetryTool->symmetryDidChangeNotifier.connect([this](auto&) {
+      refreshViewsNotifier(symmetryTool());
+      toolHandleSelectionChangedNotifier(symmetryTool());
+      updateEditorContext();
+      updateToolPage();
+    });
+  m_notifierConnection +=
+    m_symmetryTool->symmetryDidRequestDeactivateNotifier.connect([this](auto&) {
+      m_symmetryToolPanelSelected = false;
+      if (m_symmetryTool->active())
+      {
+        m_symmetryTool->deactivate();
+        toolDeactivatedNotifier(symmetryTool());
+      }
+      toolHandleSelectionChangedNotifier(symmetryTool());
+      updateEditorContext();
+      updateToolPage();
+    });
+  m_notifierConnection +=
+    m_bezierBendTool->bendDidRequestDeactivateNotifier.connect([this](auto&) {
+      if (m_bezierBendTool->active())
+      {
+        toggleTool(bezierBendTool());
+      }
+      toolHandleSelectionChangedNotifier(bezierBendTool());
+      updateEditorContext();
+      updateToolPage();
+    });
+  m_notifierConnection +=
+    m_arrayTool->arrayDidRequestDeactivateNotifier.connect([this](auto&) {
+      if (m_arrayTool->active())
+      {
+        toggleTool(arrayTool());
+      }
+      toolHandleSelectionChangedNotifier(arrayTool());
+      updateEditorContext();
+      updateToolPage();
+    });
+  m_notifierConnection +=
+    m_subdivisionTool->subdivisionDidRequestDeactivateNotifier.connect([this](auto&) {
+      if (m_subdivisionTool->active())
+      {
+        toggleTool(subdivisionTool());
+      }
+      toolHandleSelectionChangedNotifier(subdivisionTool());
+      updateEditorContext();
+      updateToolPage();
+    });
 }
 
-void MapViewToolBox::toolActivated(Tool&)
+void MapViewToolBox::toolActivated(Tool& tool)
 {
+  if (&tool != m_symmetryTool.get() && !m_symmetryTool->sourceSelected())
+  {
+    m_symmetryToolPanelSelected = false;
+  }
   updateEditorContext();
   updateToolPage();
 }
@@ -815,22 +1414,45 @@ void MapViewToolBox::toolDeactivated(Tool&)
 void MapViewToolBox::updateEditorContext()
 {
   auto& editorContext = m_document.map().editorContext();
-  editorContext.setBlockSelection(assembleBrushToolActive() || chamferToolActive());
+  editorContext.setBlockSelection(
+    assembleBrushToolActive() || chamferToolActive() || polygonCutToolActive()
+    || polygonSpawnToolActive() || sculptToolActive() || arrayToolActive()
+    || subdivisionToolActive() || anyGeneratorToolActive()
+    || (bezierBendToolActive() && bezierBendTool().bendActive()));
 }
 
 void MapViewToolBox::documentWasLoaded()
 {
+  m_symmetryToolPanelSelected = false;
   deactivateAllTools();
 }
 
 void MapViewToolBox::selectionDidChange(const mdl::SelectionChange&)
 {
+  if (!m_symmetryTool->sourceSelected())
+  {
+    m_symmetryToolPanelSelected = false;
+  }
+  toolHandleSelectionChangedNotifier(symmetryTool());
   updateToolPage();
 }
 
 void MapViewToolBox::updateToolPage()
 {
-  if (rotateToolActive())
+  for (const auto& tool : m_generatorTools)
+  {
+    if (tool->active())
+    {
+      tool->showPage();
+      return;
+    }
+  }
+
+  if (symmetryToolPanelSelected())
+  {
+    symmetryTool().showPage();
+  }
+  else if (rotateToolActive())
   {
     m_toolPages->setCurrentWidget(m_rotateToolPage);
   }
@@ -846,6 +1468,22 @@ void MapViewToolBox::updateToolPage()
   {
     m_toolPages->setCurrentWidget(m_chamferToolPage);
   }
+  else if (bezierBendToolActive())
+  {
+    bezierBendTool().showPage();
+  }
+  else if (sculptToolActive())
+  {
+    sculptTool().showPage();
+  }
+  else if (arrayToolActive())
+  {
+    arrayTool().showPage();
+  }
+  else if (subdivisionToolActive())
+  {
+    subdivisionTool().showPage();
+  }
   else if (controlPointToolActive())
   {
     m_toolPages->setCurrentWidget(m_controlPointToolPage);
@@ -855,6 +1493,10 @@ void MapViewToolBox::updateToolPage()
     || clipToolActive() || pathToolActive() || selectMode())
   {
     m_toolPages->setCurrentWidget(m_emptyToolPage);
+  }
+  else if (polygonCutToolActive() || polygonSpawnToolActive())
+  {
+    polygonCutTool().showPage();
   }
   else
   {

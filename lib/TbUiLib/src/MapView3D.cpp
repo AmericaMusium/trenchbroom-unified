@@ -54,6 +54,7 @@
 #include "render/SelectionBoundsRenderer.h"
 #include "ui/AnimationManager.h"
 #include "ui/AssembleBrushToolController3D.h"
+#include "ui/BezierBendToolController.h"
 #include "ui/CameraAnimation.h"
 #include "ui/CameraTool3D.h"
 #include "ui/ChamferTool.h"
@@ -79,12 +80,15 @@
 #include "ui/PlayModeFullScreen.h"
 #include "ui/PlayModeRawMouse.h"
 #include "ui/PrefabToolController.h"
+#include "ui/PolygonCutToolController.h"
 #include "ui/RotateToolController.h"
 #include "ui/ScaleToolController.h"
+#include "ui/SculptToolController.h"
 #include "ui/SelectionTool.h"
 #include "ui/SetBrushFaceAttributesTool.h"
 #include "ui/ShearToolController.h"
 #include "ui/SweepToolController.h"
+#include "ui/SymmetryToolController.h"
 #include "ui/TaskNotification.h"
 #include "ui/TerrainInspector.h"
 #include "ui/TerrainPreviewRenderer.h"
@@ -405,10 +409,15 @@ void MapView3D::initializeToolChain(MapViewToolBox& toolBox)
   addToolController(std::make_unique<SweepToolController3D>(toolBox.sweepTool()));
   addToolController(std::make_unique<ScaleToolController3D>(toolBox.scaleTool()));
   addToolController(std::make_unique<ShearToolController3D>(toolBox.shearTool()));
+  addToolController(std::make_unique<SymmetryToolController>(toolBox.symmetryTool()));
+  addToolController(std::make_unique<BezierBendToolController>(toolBox.bezierBendTool()));
+  addToolController(std::make_unique<SculptToolController>(toolBox.sculptTool()));
   addToolController(std::make_unique<ExtrudeToolController3D>(toolBox.extrudeTool()));
   addToolController(
     std::make_unique<AssembleBrushToolController3D>(toolBox.assembleBrushTool()));
   addToolController(std::make_unique<ClipToolController3D>(toolBox.clipTool()));
+  addToolController(
+    std::make_unique<PolygonCutToolController3D>(toolBox.polygonCutTool()));
   addToolController(std::make_unique<VertexToolController>(toolBox.vertexTool()));
   addToolController(std::make_unique<EdgeToolController>(toolBox.edgeTool()));
   addToolController(std::make_unique<ChamferToolController>(toolBox.chamferTool()));

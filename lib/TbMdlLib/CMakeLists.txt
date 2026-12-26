@@ -8,11 +8,15 @@ target_sources(TbMdlLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BasicShapes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BezierPatch.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Brush.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushBevel.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushBuilder.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushFace.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushFaceHandle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushFaceReader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushFaceReference.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushFracture.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushPerforate.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushSettle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushNode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/BrushRendererBrushCache.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CircleShape.cpp
@@ -216,6 +220,9 @@ target_link_libraries(TbMdlLib
   PRIVATE
     CompilerConfig
     PrecompileStdHeaders
+    LinearMath
+    BulletCollision
+    BulletDynamics
     assimp
     miniz
     tinyxml2::tinyxml2

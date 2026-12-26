@@ -278,6 +278,69 @@ void ActionManager::createViewActions()
     [](auto& context) { context.mapView().increaseSweepScale(); },
     [](const auto& context) { return context.hasDocument(); },
   });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Perform polygon cut"},
+    "Perform Polygon Cut",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection
+      | ActionContext::PolygonCutMode,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapView().performPolygonCut(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().polygonCutToolActive();
+    },
+  });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Perform polygon spawn"},
+    "Perform Polygon Spawn",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection
+      | ActionContext::PolygonSpawnMode,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapView().performPolygonSpawn(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().polygonSpawnToolActive();
+    },
+  });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Apply bevel tool"},
+    "Apply Bevel",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection | ActionContext::BevelMode,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapWindow().applyBevelTool(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().bevelToolActive();
+    },
+  });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Apply inset tool"},
+    "Apply Inset",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection | ActionContext::InsetMode,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapWindow().applyInsetTool(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().insetToolActive();
+    },
+  });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Apply spin tool"},
+    "Apply Spin",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection | ActionContext::SpinMode,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapWindow().applySpinTool(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().spinToolActive();
+    },
+  });
+  addAction(Action{
+    std::filesystem::path{"Controls/Map view/Apply bezier bend tool"},
+    "Apply Bezier Bend",
+    ActionContext::AnyView | ActionContext::AnyOrNoSelection
+      | ActionContext::BezierBendTool,
+    KeySequence{"Return"},
+    [](auto& context) { context.mapWindow().applyBezierBendTool(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().bezierBendToolActive();
+    },
+  });
 
   /* ========== Translation ========== */
   // applies to objects, vertices, handles (e.g. rotation center, sweep handle)
@@ -891,6 +954,7 @@ void ActionManager::createMenu()
   createToolsMenu();
   createViewMenu();
   createRunMenu();
+  createUnityMenu();
   createDebugMenu();
   createHelpMenu();
 }
@@ -1188,6 +1252,23 @@ void ActionManager::createEditMenu()
   }));
   editMenu.addSeparator();
 
+
+  editMenu.addSeparator();
+  editMenu.addItem(addAction(Action{
+    "Menu/Edit/Convert Triang Brushes",
+    "Convert Triang Brushes",
+    ActionContext::Any,
+    KeySequence{"Ctrl+Shift+B"},
+    [](auto& context) { context.mapWindow().convertTriangulatedBrushes(); },
+    [](const auto& context) {
+      return context.hasDocument()
+             && context.mapWindow().canConvertTriangulatedBrushes();
+    },
+    std::nullopt,
+    std::nullopt,
+    "Rebuild each selected triangulated brush as its own convex brush",
+  }));
+  editMenu.addSeparator();
   auto& transformMenu = editMenu.addMenu("Transform");
   transformMenu.addItem(addAction(Action{
     std::filesystem::path{"Controls/Map view/Flip objects horizontally"},
@@ -1224,6 +1305,37 @@ void ActionManager::createEditMenu()
   }));
 
   auto& csgMenu = editMenu.addMenu("CSG");
+
+  csgMenu.addItem(addAction(Action{
+    "Menu/Edit/CSG/Perforate",
+    "Perforate...",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().perforateBrush(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canPerforateBrush();
+    },
+  }));
+  csgMenu.addItem(addAction(Action{
+    "Menu/Edit/CSG/Settle",
+    "Settle...",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().settleBrushes(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canSettleBrushes();
+    },
+  }));
+  csgMenu.addItem(addAction(Action{
+    "Menu/Edit/CSG/Fracture",
+    "Fracture...",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().fractureBrush(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canFractureBrush();
+    },
+  }));
   csgMenu.addItem(addAction(Action{
     "Menu/Edit/CSG/Convex Merge",
     "Convex Merge",
@@ -1267,6 +1379,18 @@ void ActionManager::createEditMenu()
              && context.editorView().controller().canDoCsgIntersect();
     },
   }));
+
+  csgMenu.addItem(addAction(Action{
+    "Menu/Edit/CSG/Subtract 2",
+    "Subtract 2",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().csgSubtract2(); },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canDoCsgSubtract2();
+    },
+  }));
+  editMenu.addSeparator();
 
   auto& vertexEditingMenu = editMenu.addMenu("Vertices");
   vertexEditingMenu.addItem(addAction(Action{
@@ -1754,6 +1878,218 @@ void ActionManager::createToolsMenu()
     },
     std::filesystem::path{"ControlPointTool.svg"},
   }));
+
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Polygon Cut Tool",
+    "Polygon Cut Tool",
+    ActionContext::Any,
+    KeySequence{"Shift+C"},
+    [](auto& context) { context.mapWindow().togglePolygonCutTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canTogglePolygonCutTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().polygonCutToolActive();
+    },
+    std::filesystem::path{"PolygonCutTool.svg"},
+    "Cut a drawn polygon from brushes",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Polygon Spawn Tool",
+    "Polygon Spawn Tool",
+    ActionContext::Any,
+    KeySequence{"Shift+F"},
+    [](auto& context) { context.mapWindow().togglePolygonSpawnTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canTogglePolygonSpawnTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().polygonSpawnToolActive();
+    },
+    std::filesystem::path{"PolygonSpawnTool.svg"},
+    "Extrude a drawn polygon into brushes",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Generate Terrain",
+    "Generate Terrain",
+    ActionContext::Any,
+    KeySequence{"Shift+T"},
+    [](auto& context) { context.mapWindow().showTerrainGeneratorDialog() },
+    [](const auto& context) {
+      return context.hasDocument()
+             && context.mapWindow().canShowTerrainGeneratorDialog();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().terrainGeneratorActive();
+    },
+    std::filesystem::path{"TerrainGenerator.svg"},
+    "Generate terrain from the selected brush",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Generate Rock",
+    "Generate Rock",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().showRockGeneratorDialog() },
+    [](const auto& context) {
+      return context.hasDocument()
+             && context.mapWindow().canShowRockGeneratorDialog();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().rockGeneratorActive();
+    },
+    std::filesystem::path{"RockGenerator.svg"},
+    "Generate a random rock from the selected brush",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Spawn Master",
+    "Spawn Master",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().showSpawnMasterDialog() },
+    [](const auto& context) {
+      return context.hasDocument()
+             && context.mapWindow().canShowSpawnMasterDialog();
+    },
+    std::filesystem::path{"SpawnMaster.svg"},
+    "Set up triggered monster spawns",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Grid Rotation",
+    "Grid Rotation",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().showGridRotationDialog() },
+    [](const auto& context) {
+      return context.hasDocument()
+             && context.mapWindow().canShowGridRotationDialog();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().gridRotationActive();
+    },
+    std::filesystem::path{"GridRotation.svg"},
+    "Rotate the editor grid and snapping",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Symmetry Tool",
+    "Symmetry Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleSymmetryTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleSymmetryTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().symmetryToolPanelSelected();
+    },
+    std::filesystem::path{"SymmetryTool.svg"},
+    "Synchronize symmetric copies",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Bevel Tool",
+    "Bevel Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleBevelTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleBevelTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().bevelToolActive();
+    },
+    std::filesystem::path{"BevelTool.svg"},
+    "Round or chamfer selected edges",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Inset Tool",
+    "Inset Tool",
+    ActionContext::Any,
+    KeySequence{"Shift+I"},
+    [](auto& context) { context.mapWindow().toggleInsetTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleInsetTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().insetToolActive();
+    },
+    std::filesystem::path{"InsetTool.svg"},
+    "Inset one face into a center and border",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Spin Tool",
+    "Spin Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleSpinTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleSpinTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().spinToolActive();
+    },
+    std::filesystem::path{"SpinTool.svg"},
+    "Extrude faces along a curved chain",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Bezier Bend Tool",
+    "Bezier Bend Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleBezierBendTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleBezierBendTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().bezierBendToolActive();
+    },
+    std::filesystem::path{"BezierBendTool.svg"},
+    "Bend a group along a Bezier curve",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Sculpt Tool",
+    "Sculpt Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleSculptTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleSculptTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().sculptToolActive();
+    },
+    std::filesystem::path{"SculptTool.svg"},
+    "Raise, lower or smooth brush surfaces",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Array Tool",
+    "Array Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleArrayTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleArrayTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().arrayToolActive();
+    },
+    std::filesystem::path{"ArrayTool.svg"},
+    "Arrange multiple copies of an object",
+  }));
+  toolsMenu.addItem(addAction(Action{
+    "Menu/Edit/Tools/Subdivision Tool",
+    "Subdivision Tool",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().toggleSubdivisionTool() },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().canToggleSubdivisionTool();
+    },
+    [](const auto& context) {
+      return context.hasDocument() && context.mapWindow().subdivisionToolActive();
+    },
+    std::filesystem::path{"SubdivisionTool.svg"},
+    "Split brushes into grid cells",
+  }));
   toolsMenu.addItem(addAction(Action{
     "Controls/Map view/Deactivate current tool",
     "Deactivate Current Tool",
@@ -2001,6 +2337,20 @@ void ActionManager::createViewMenu()
     [](const auto& context) { return context.hasDocument(); },
   }));
 
+  viewMenu.addItem(addAction(Action{
+    "Menu/View/Preview Quake Lighting",
+    "Preview Quake Lighting",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapView().togglePreviewQuakeLighting(); },
+    [](const auto& context) { return context.hasDocument(); },
+    [](const auto& context) {
+      return context.hasDocument() && pref(Preferences::PreviewQuakeLighting);
+    },
+    std::filesystem::path{"PreviewQuakeLighting.svg"},
+    "Preview Quake lighting and sky",
+  }));
+
   viewMenu.addSeparator();
   viewMenu.addItem(addAction(Action{
     "Menu/View/Isolate",
@@ -2219,6 +2569,19 @@ void ActionManager::createRunMenu()
     MenuEntryType::Rerun);
 }
 
+void ActionManager::createUnityMenu()
+{
+  auto& unityMenu = createMainMenu("Unity");
+  unityMenu.addItem(addAction(Action{
+    "Menu/Unity/Sync Map...",
+    "Sync Map...",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().showUnitySyncDialog(); },
+    [](const auto& context) { return context.hasDocument(); },
+  }));
+}
+
 void ActionManager::createDebugMenu()
 {
 #ifndef NDEBUG
@@ -2294,6 +2657,14 @@ void ActionManager::createHelpMenu()
 {
   auto& helpMenu = createMainMenu("Help");
   helpMenu.addItem(addAction(Action{
+    "Menu/Help/Capture Guide Screenshot",
+    "Capture Guide Screenshot...",
+    ActionContext::Any,
+    KeySequence{},
+    [](auto& context) { context.mapWindow().showGuideScreenshotDialog(); },
+    [](const auto& context) { return context.hasDocument(); },
+  }));
+  helpMenu.addItem(addAction(Action{
     std::filesystem::path{"Menu/Help/TrenchBroom Manual"},
     "TrenchBroom Manual",
     ActionContext::Any,
@@ -2350,16 +2721,31 @@ void ActionManager::createToolbar()
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Brush Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Terrain Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Clip Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Polygon Cut Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Polygon Spawn Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Generate Terrain"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Generate Rock"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Grid Rotation"));
+  m_toolBar.addItem(existingAction("Menu/View/Preview Quake Lighting"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Symmetry Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Vertex Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Edge Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Chamfer Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Bevel Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Face Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Path Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Control Point Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Inset Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Spin Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Rotate Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Sweep Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Scale Tool"));
   m_toolBar.addItem(existingAction("Menu/Edit/Tools/Shear Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Sculpt Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Array Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Subdivision Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Bezier Bend Tool"));
+  m_toolBar.addItem(existingAction("Menu/Edit/Tools/Spawn Master"));
   m_toolBar.addSeparator();
   m_toolBar.addItem(existingAction("Menu/Edit/Duplicate"));
   m_toolBar.addItem(existingAction("Controls/Map view/Flip objects horizontally"));
@@ -2369,6 +2755,8 @@ void ActionManager::createToolbar()
   m_toolBar.addItem(existingAction("Menu/Edit/UV Lock"));
   m_toolBar.addSeparator();
 }
+
+
 
 Action& ActionManager::existingAction(const std::filesystem::path& preferencePath)
 {

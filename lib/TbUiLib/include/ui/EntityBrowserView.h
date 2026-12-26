@@ -34,6 +34,7 @@
 #include <string>
 #include <vector>
 
+
 namespace tb
 {
 class Logger;
@@ -162,6 +163,7 @@ private:
   Color getBackgroundColor() override;
 
   void renderBounds(gl::Gl& gl, Layout& layout, float y, float height);
+  void renderSelection(gl::Gl& gl, Layout& layout, float y, float height);
 
   class MeshFunc;
   void renderModels(

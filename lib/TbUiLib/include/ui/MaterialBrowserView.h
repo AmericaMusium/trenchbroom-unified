@@ -23,6 +23,7 @@
 #include "gl/FontDescriptor.h"
 #include "ui/CellView.h"
 
+#include <set>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -122,6 +123,12 @@ private:
   void renderBounds(gl::Gl& gl, Layout& layout, float y, float height);
   const Color& materialColor(const gl::Material& material) const;
   void renderMaterials(gl::Gl& gl, Layout& layout, float y, float height);
+  void renderGroupToggleButtons(gl::Gl& gl, Layout& layout, float y, float height);
+  LayoutBounds groupToggleButtonBounds(
+    const Layout& layout, const Group& group, float y, float height) const;
+  const Group* groupToggleButtonAt(Layout& layout, float x, float y) const;
+  bool isGroupCollapsed(const std::string& title) const;
+  void toggleGroupCollapsed(const std::string& title);
 
   void doLeftClick(Layout& layout, float x, float y) override;
   QString tooltip(const Cell& cell) override;

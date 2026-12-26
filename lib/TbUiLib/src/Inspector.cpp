@@ -37,6 +37,7 @@
 #include "ui/MapViewBar.h"
 #include "ui/MapViewToolBox.h"
 #include "ui/PluginInspector.h"
+#include "ui/PrefabInspector.h"
 #include "ui/SyncHeightEventFilter.h"
 #include "ui/TabBar.h"
 #include "ui/TabBook.h"
@@ -56,7 +57,8 @@ constexpr auto PageOrder = std::array{
   InspectorPage::Outliner,
   InspectorPage::Face,
   InspectorPage::Plugin,
-  InspectorPage::Terrain};
+  InspectorPage::Terrain,
+  InspectorPage::Prefabs};
 int pageIndex(const InspectorPage page)
 {
   return static_cast<int>(std::ranges::find(PageOrder, page) - PageOrder.begin());
@@ -84,6 +86,7 @@ Inspector::Inspector(
   m_tabBook->addPlaceholderPage("Face");
   m_tabBook->addPlaceholderPage("Plugin");
   m_tabBook->addPage(m_terrainInspector, "Terrain");
+  m_tabBook->addPlaceholderPage("Prefabs");
 
   auto* legacyTabBar = m_tabBook->tabBar();
   legacyTabBar->setObjectName("Inspector_LegacyTabBar");
@@ -152,6 +155,12 @@ Inspector::Inspector(
     tr("Terrain"),
     "Inspector_NavigationTerrain",
     "InspectorTerrain.svg");
+  addNavigationButton(
+    InspectorPage::Prefabs,
+    tr("Prefabs"),
+    tr("Prefab collections"),
+    "Inspector_NavigationPrefab",
+    "SpawnMaster.svg");
   navigationLayout->addStretch(1);
   navigationRail->setLayout(navigationLayout);
 
@@ -236,6 +245,14 @@ void Inspector::ensurePage(const InspectorPage page)
       emit pagePrepared(static_cast<int>(page));
     }
     break;
+  case InspectorPage::Prefabs:
+    if (!m_prefabInspector)
+    {
+      m_prefabInspector = new PrefabInspector{*m_document};
+      m_tabBook->replacePage(index, m_prefabInspector);
+      emit pagePrepared(static_cast<int>(page));
+    }
+    break;
   case InspectorPage::Entity:
   case InspectorPage::Map:
   case InspectorPage::Terrain:
@@ -267,7 +284,8 @@ void Inspector::updateNavigation(const int page)
     return;
   }
 
-  const auto titles = std::array{tr("Scene"), tr("Face"), tr("Plugins"), tr("Terrain")};
+  const auto titles =
+    std::array{tr("Scene"), tr("Face"), tr("Plugins"), tr("Terrain"), tr("Prefabs")};
   m_pageTitle->setText(titles.at(static_cast<size_t>(page)));
   m_navigationButtons.at(static_cast<size_t>(page))->setChecked(true);
 }

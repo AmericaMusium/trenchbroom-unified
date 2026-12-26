@@ -66,8 +66,10 @@ struct TextureReadyState
   // Zero is not a filter enum and forces initialization on first activation.
   int minFilter = 0;
   int magFilter = 0;
+  std::vector<TextureBuffer> buffers;
 
-  kdl_reflect_decl(TextureReadyState, textureId, useMipmap, minFilter, magFilter);
+  kdl_reflect_decl(
+    TextureReadyState, textureId, useMipmap, minFilter, magFilter, buffers);
 };
 
 struct TextureDroppedState

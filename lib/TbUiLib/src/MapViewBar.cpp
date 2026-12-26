@@ -23,6 +23,7 @@
 #include <QResizeEvent>
 #include <QStackedLayout>
 #include <QtSystemDetection>
+#include <QWidgetItem>
 
 #include "base/PreferenceManager.h"
 #include "prefs/Preferences.h"
@@ -34,10 +35,8 @@
 
 namespace tb::ui
 {
-
 namespace
 {
-
 /**
  * A stacked layout that is only as wide as its current page instead of its widest page,
  * so that the space not used by the current page is available to other widgets.

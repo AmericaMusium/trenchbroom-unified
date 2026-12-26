@@ -54,6 +54,30 @@ Updated 2026-11-09. This index is the entry point for deciding what to trust.
 | [Themes](themes.md) | Theme file format. |
 | [Performance testing](performance-testing.md) | `TbPerf` benchmarks and how to run them. |
 
+## Documentation site and captures (from the reyond merge)
+
+- English documentation is authoritative; keep Russian translations in matching
+  `*.ru.md` files (see [README.ru.md](README.ru.md)) and link English first.
+- The illustrated handbook source is [`src/handbook.json`](src/handbook.json): every chapter has
+  matching English and Russian text, a selection/entry route, ordered steps, constraints and
+  screenshot paths. `site.css` and `site.js` provide responsive layout, keyboard-accessible
+  navigation and local text search; no analytics or external fonts are used.
+- Build and preview the handbook site locally (requires Python 3 and Pandoc):
+  ```sh
+  python -m pip install -r docs/requirements.txt
+  python scripts/build-handbook.py --output _site
+  python -m http.server 8765 --directory _site
+  ```
+  The build validates local links, anchors, image files and alt text. `_site` is generated
+  output (ignored) and must not be edited. `index.html` is a repository entry point; the
+  complete site is built by the Pages workflow (`.github/workflows/docs.yml`).
+- The complete reference is generated from the maintained core manual source under
+  `app/TrenchBroom/resources/documentation/manual`. `src/sources.html` keeps the image
+  inventory and revision notes; do not invent UI screenshots or remove original notices from
+  reused sources.
+- `captures/` holds the feature screenshot sets (array/bevel/bezier-bend/fracture/sculpt/
+  symmetry/terrain and others) referenced by the handbook chapters.
+
 ## Archive
 
 Everything under [`archive/`](archive/README.md) is historical: migration-era MCP designs,
