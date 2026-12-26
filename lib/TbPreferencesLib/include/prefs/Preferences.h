@@ -474,6 +474,29 @@ inline auto LightmapQuality =
   Preference<std::string>{"Lightmap/Preview quality", LightmapQualityNormal};
 inline auto PreviewQuakeLighting =
   Preference<bool>{"Map view/Preview Quake lighting", false};
+
+// ReyondBroom feature toggles. Every ported tool/mode can be switched on or
+// off at runtime from the "Reyond Tools" preference pane; the master switch
+// disables the whole group at once. All default to on to preserve behavior.
+namespace Tools
+{
+inline auto ReyondToolsEnabled = Preference<bool>{"Tools/Reyond tools enabled", true};
+inline auto ArrayToolEnabled = Preference<bool>{"Tools/Array tool enabled", true};
+inline auto SculptToolEnabled = Preference<bool>{"Tools/Sculpt tool enabled", true};
+inline auto PolygonCutToolsEnabled =
+  Preference<bool>{"Tools/Polygon cut tools enabled", true};
+inline auto BezierBendToolEnabled =
+  Preference<bool>{"Tools/Bezier bend tool enabled", true};
+inline auto SymmetryToolEnabled = Preference<bool>{"Tools/Symmetry tool enabled", true};
+inline auto GeneratorToolsEnabled =
+  Preference<bool>{"Tools/Generator tools enabled", true};
+inline auto SubdivisionToolEnabled =
+  Preference<bool>{"Tools/Subdivision tool enabled", true};
+inline auto BevelModeEnabled = Preference<bool>{"Tools/Bevel mode enabled", true};
+inline auto InsetModeEnabled = Preference<bool>{"Tools/Inset mode enabled", true};
+inline auto SpinModeEnabled = Preference<bool>{"Tools/Spin mode enabled", true};
+} // namespace Tools
+
 inline auto ShowFog = Preference<bool>{"Map view/Show fog", false};
 inline auto ShowEdges = Preference<bool>{"Map view/Show edges", true};
 inline auto UseReadable2DBrushOutlines =

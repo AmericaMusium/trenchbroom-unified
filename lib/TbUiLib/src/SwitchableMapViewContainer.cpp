@@ -175,6 +175,12 @@ bool SwitchableMapViewContainer::polygonCutToolActive() const
 
 bool SwitchableMapViewContainer::canTogglePolygonCutTool() const
 {
+  if (
+    !pref(Preferences::Tools::ReyondToolsEnabled)
+    || !pref(Preferences::Tools::PolygonCutToolsEnabled))
+  {
+    return false;
+  }
   const auto& map = m_document.map();
   return polygonCutToolActive() || polygonSpawnToolActive()
          || map.selection().hasOnlyBrushes();
@@ -199,6 +205,12 @@ bool SwitchableMapViewContainer::polygonSpawnToolActive() const
 
 bool SwitchableMapViewContainer::canTogglePolygonSpawnTool() const
 {
+  if (
+    !pref(Preferences::Tools::ReyondToolsEnabled)
+    || !pref(Preferences::Tools::PolygonCutToolsEnabled))
+  {
+    return false;
+  }
   const auto& map = m_document.map();
   return polygonCutToolActive() || polygonSpawnToolActive()
          || map.selection().hasOnlyBrushes();

@@ -186,6 +186,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KeySequenceEdit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KeyboardPreferencePane.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KreedzBroomPreferencePane.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ReyondToolsPreferencePane.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KeyboardShortcutItemDelegate.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KeyboardShortcutModel.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/LaunchGameEngine.cpp

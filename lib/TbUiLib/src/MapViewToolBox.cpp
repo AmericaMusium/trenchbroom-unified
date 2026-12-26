@@ -336,6 +336,14 @@ ControlPointTool& MapViewToolBox::controlPointTool()
   return KDL_CONST_OVERLOAD(controlPointTool());
 }
 
+namespace
+{
+bool reyondToolsEnabled(const Preference<bool>& toolPref)
+{
+  return pref(Preferences::Tools::ReyondToolsEnabled) && pref(toolPref);
+}
+} // namespace
+
 bool MapViewToolBox::canToggleAssembleBrushTool() const
 {
   return true;
@@ -429,6 +437,11 @@ bool MapViewToolBox::canToggleRotateTool() const
 
 void MapViewToolBox::togglePolygonCutTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::PolygonCutToolsEnabled))
+  {
+    return;
+  }
+
   if (
     m_polygonCutTool->active()
     && m_polygonCutTool->toolMode() != PolygonCutTool::ToolMode::Cut)
@@ -452,12 +465,18 @@ bool MapViewToolBox::polygonCutToolActive() const
 void MapViewToolBox::performPolygonCut()
 {
   contract_pre(polygonCutToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::PolygonCutToolsEnabled));
 
   m_polygonCutTool->performCut();
 }
 
 void MapViewToolBox::togglePolygonSpawnTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::PolygonCutToolsEnabled))
+  {
+    return;
+  }
+
   if (
     m_polygonCutTool->active()
     && m_polygonCutTool->toolMode() != PolygonCutTool::ToolMode::SpawnBrush)
@@ -481,6 +500,7 @@ bool MapViewToolBox::polygonSpawnToolActive() const
 void MapViewToolBox::performPolygonSpawn()
 {
   contract_pre(polygonSpawnToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::PolygonCutToolsEnabled));
 
   m_polygonCutTool->performSpawnBrush();
 }
@@ -666,6 +686,10 @@ bool MapViewToolBox::canToggleShearTool() const
 
 void MapViewToolBox::toggleSculptTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::SculptToolEnabled))
+  {
+    return;
+  }
   toggleTool(sculptTool());
   updateEditorContext();
   updateToolPage();
@@ -673,12 +697,17 @@ void MapViewToolBox::toggleSculptTool()
 
 void MapViewToolBox::toggleGeneratorTool(const GeneratorTool::Kind kind)
 {
+  if (!reyondToolsEnabled(Preferences::Tools::GeneratorToolsEnabled))
+  {
+    return;
+  }
   toggleTool(*m_generatorTools[static_cast<size_t>(kind)]);
 }
 
 bool MapViewToolBox::canToggleGeneratorTool(const GeneratorTool::Kind kind) const
 {
-  return m_generatorTools[static_cast<size_t>(kind)]->canActivate();
+  return reyondToolsEnabled(Preferences::Tools::GeneratorToolsEnabled)
+         && m_generatorTools[static_cast<size_t>(kind)]->canActivate();
 }
 
 bool MapViewToolBox::generatorToolActive(const GeneratorTool::Kind kind) const
@@ -702,7 +731,7 @@ bool MapViewToolBox::parameterToolActive() const
 
 bool MapViewToolBox::canToggleSculptTool() const
 {
-  return true;
+  return reyondToolsEnabled(Preferences::Tools::SculptToolEnabled);
 }
 
 bool MapViewToolBox::sculptToolActive() const
@@ -712,6 +741,10 @@ bool MapViewToolBox::sculptToolActive() const
 
 void MapViewToolBox::toggleArrayTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::ArrayToolEnabled))
+  {
+    return;
+  }
   toggleTool(arrayTool());
   updateEditorContext();
   updateToolPage();
@@ -719,7 +752,8 @@ void MapViewToolBox::toggleArrayTool()
 
 bool MapViewToolBox::canToggleArrayTool() const
 {
-  return m_arrayTool->active() || m_arrayTool->canAttachToSelection();
+  return reyondToolsEnabled(Preferences::Tools::ArrayToolEnabled)
+         && (m_arrayTool->active() || m_arrayTool->canAttachToSelection());
 }
 
 bool MapViewToolBox::arrayToolActive() const
@@ -730,6 +764,7 @@ bool MapViewToolBox::arrayToolActive() const
 void MapViewToolBox::applyArrayTool()
 {
   contract_pre(arrayToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::ArrayToolEnabled));
 
   m_arrayTool->apply();
   updateEditorContext();
@@ -738,6 +773,10 @@ void MapViewToolBox::applyArrayTool()
 
 void MapViewToolBox::toggleSubdivisionTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::SubdivisionToolEnabled))
+  {
+    return;
+  }
   toggleTool(subdivisionTool());
   updateEditorContext();
   updateToolPage();
@@ -745,7 +784,8 @@ void MapViewToolBox::toggleSubdivisionTool()
 
 bool MapViewToolBox::canToggleSubdivisionTool() const
 {
-  return m_subdivisionTool->active() || m_subdivisionTool->canAttachToSelection();
+  return reyondToolsEnabled(Preferences::Tools::SubdivisionToolEnabled)
+         && (m_subdivisionTool->active() || m_subdivisionTool->canAttachToSelection());
 }
 
 bool MapViewToolBox::subdivisionToolActive() const
@@ -756,6 +796,7 @@ bool MapViewToolBox::subdivisionToolActive() const
 void MapViewToolBox::applySubdivisionTool()
 {
   contract_pre(subdivisionToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::SubdivisionToolEnabled));
 
   m_subdivisionTool->apply();
   updateEditorContext();
@@ -784,6 +825,11 @@ bool MapViewToolBox::canToggleAnyVertexTool() const
 
 void MapViewToolBox::toggleSymmetryTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::SymmetryToolEnabled))
+  {
+    return;
+  }
+
   if (m_symmetryToolPanelSelected && !m_symmetryTool->sourceSelected())
   {
     m_symmetryToolPanelSelected = false;
@@ -809,6 +855,11 @@ void MapViewToolBox::toggleSymmetryTool()
 
 bool MapViewToolBox::canToggleSymmetryTool() const
 {
+  if (!reyondToolsEnabled(Preferences::Tools::SymmetryToolEnabled))
+  {
+    return false;
+  }
+
   if (m_symmetryTool->hasSource())
   {
     return m_symmetryTool->sourceSelected();
@@ -876,6 +927,11 @@ bool MapViewToolBox::edgeToolActive() const
 
 void MapViewToolBox::toggleBevelTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::BevelModeEnabled))
+  {
+    return;
+  }
+
   if (m_edgeTool->bevelToolActive())
   {
     m_edgeTool->cancelBevelTool();
@@ -900,8 +956,10 @@ void MapViewToolBox::toggleBevelTool()
 
 bool MapViewToolBox::canToggleBevelTool() const
 {
-  return m_edgeTool->bevelToolActive() || m_document.map().selection().hasOnlyBrushes()
-         || m_document.map().selection().hasBrushFaces();
+  return reyondToolsEnabled(Preferences::Tools::BevelModeEnabled)
+         && (m_edgeTool->bevelToolActive()
+             || m_document.map().selection().hasOnlyBrushes()
+             || m_document.map().selection().hasBrushFaces());
 }
 
 bool MapViewToolBox::bevelToolActive() const
@@ -912,6 +970,7 @@ bool MapViewToolBox::bevelToolActive() const
 void MapViewToolBox::applyBevelTool()
 {
   contract_pre(bevelToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::BevelModeEnabled));
 
   m_edgeTool->applyBevelTool();
   if (m_edgeTool->active())
@@ -965,6 +1024,11 @@ bool MapViewToolBox::canToggleControlPointTool() const
 
 void MapViewToolBox::toggleInsetTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::InsetModeEnabled))
+  {
+    return;
+  }
+
   if (m_faceTool->insetToolActive())
   {
     m_faceTool->cancelInsetTool();
@@ -988,7 +1052,9 @@ void MapViewToolBox::toggleInsetTool()
 
 bool MapViewToolBox::canToggleInsetTool() const
 {
-  return m_faceTool->insetToolActive() || m_document.map().selection().hasOnlyBrushes();
+  return reyondToolsEnabled(Preferences::Tools::InsetModeEnabled)
+         && (m_faceTool->insetToolActive()
+             || m_document.map().selection().hasOnlyBrushes());
 }
 
 bool MapViewToolBox::insetToolActive() const
@@ -999,6 +1065,7 @@ bool MapViewToolBox::insetToolActive() const
 void MapViewToolBox::applyInsetTool()
 {
   contract_pre(insetToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::InsetModeEnabled));
 
   m_faceTool->applyInsetTool();
   if (m_faceTool->active())
@@ -1011,6 +1078,11 @@ void MapViewToolBox::applyInsetTool()
 
 void MapViewToolBox::toggleSpinTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::SpinModeEnabled))
+  {
+    return;
+  }
+
   if (m_faceTool->spinToolActive())
   {
     m_faceTool->cancelSpinTool();
@@ -1034,7 +1106,9 @@ void MapViewToolBox::toggleSpinTool()
 
 bool MapViewToolBox::canToggleSpinTool() const
 {
-  return m_faceTool->spinToolActive() || m_document.map().selection().hasOnlyBrushes();
+  return reyondToolsEnabled(Preferences::Tools::SpinModeEnabled)
+         && (m_faceTool->spinToolActive()
+             || m_document.map().selection().hasOnlyBrushes());
 }
 
 bool MapViewToolBox::spinToolActive() const
@@ -1045,6 +1119,7 @@ bool MapViewToolBox::spinToolActive() const
 void MapViewToolBox::applySpinTool(const bool snapVerticesToInteger)
 {
   contract_pre(spinToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::SpinModeEnabled));
 
   m_faceTool->applySpinTool(snapVerticesToInteger);
   if (m_faceTool->active())
@@ -1057,6 +1132,10 @@ void MapViewToolBox::applySpinTool(const bool snapVerticesToInteger)
 
 void MapViewToolBox::toggleBezierBendTool()
 {
+  if (!reyondToolsEnabled(Preferences::Tools::BezierBendToolEnabled))
+  {
+    return;
+  }
   toggleTool(bezierBendTool());
   updateEditorContext();
   updateToolPage();
@@ -1064,7 +1143,8 @@ void MapViewToolBox::toggleBezierBendTool()
 
 bool MapViewToolBox::canToggleBezierBendTool() const
 {
-  return m_bezierBendTool->active() || m_bezierBendTool->canAttachToSelection();
+  return reyondToolsEnabled(Preferences::Tools::BezierBendToolEnabled)
+         && (m_bezierBendTool->active() || m_bezierBendTool->canAttachToSelection());
 }
 
 bool MapViewToolBox::bezierBendToolActive() const
@@ -1075,6 +1155,7 @@ bool MapViewToolBox::bezierBendToolActive() const
 void MapViewToolBox::applyBezierBendTool()
 {
   contract_pre(bezierBendToolActive());
+  contract_pre(reyondToolsEnabled(Preferences::Tools::BezierBendToolEnabled));
 
   m_bezierBendTool->applyBendTool();
   updateEditorContext();

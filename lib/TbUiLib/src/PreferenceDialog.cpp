@@ -44,6 +44,7 @@
 #include "ui/KreedzBroomPreferencePane.h"
 #include "ui/MousePreferencePane.h"
 #include "ui/PreferencePane.h"
+#include "ui/ReyondToolsPreferencePane.h"
 #include "ui/QStyleUtils.h"
 #include "ui/SearchBox.h"
 #include "ui/UpdatePreferencePane.h"
@@ -222,6 +223,11 @@ void PreferenceDialog::createGui()
     "play",
     tr("KreedzBroom"),
     "KreedzBroomPreferences.svg");
+  addPane(
+    new ReyondToolsPreferencePane{},
+    "reyond",
+    tr("Reyond Tools"),
+    "GeneralPreferences.svg");
   addPane(
     new ExtensionsPreferencePane{m_appController},
     "extensions",
