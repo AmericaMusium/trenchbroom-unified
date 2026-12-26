@@ -7,7 +7,7 @@
 
 #include <QString>
 
-#include "Result.h"
+#include "base/Result.h"
 
 #include <filesystem>
 

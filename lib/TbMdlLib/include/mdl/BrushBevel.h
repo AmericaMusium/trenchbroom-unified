@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include "Result.h"
+#include "base/Result.h"
 #include "mdl/Brush.h"
 
 namespace tb::mdl
