@@ -219,7 +219,10 @@ target_sources(TbMdlLib
 
 # bullet3's bundled CMake uses directory-scoped include_directories(), which
 # do not propagate to consumers; add the src root explicitly (see bullet.cmake).
-target_include_directories(TbMdlLib SYSTEM PRIVATE "${LinearMath_SOURCE_DIR}/..")
+if(NOT bullet3_SOURCE_DIR)
+  message(FATAL_ERROR "bullet3 CPM package variables are not visible here")
+endif()
+target_include_directories(TbMdlLib SYSTEM PRIVATE "${bullet3_SOURCE_DIR}/src")
 
 target_link_libraries(TbMdlLib
   PRIVATE
