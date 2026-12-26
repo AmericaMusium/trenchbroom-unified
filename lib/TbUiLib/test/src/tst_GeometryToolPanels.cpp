@@ -299,7 +299,7 @@ TEST_CASE("Geometry tool panels - numeric input and face selection")
   {
     const auto original = source->brush();
     mdl::deselectAll(map);
-    mdl::selectBrushFaces(map, {{source, *original.findFace(vm::vec3d{0, 0, 1})}});
+    mdl::selectBrushFaces(map, {{*source, *original.findFace(vm::vec3d{0, 0, 1})}});
     REQUIRE(toolbox.canToggleBevelTool());
     toolbox.toggleBevelTool();
     auto& tool = toolbox.edgeTool();
@@ -339,7 +339,7 @@ TEST_CASE("Geometry tool panels - numeric input and face selection")
   {
     const auto original = source->brush();
     mdl::deselectAll(map);
-    mdl::selectBrushFaces(map, {{source, *original.findFace(vm::vec3d{0, 0, 1})}});
+    mdl::selectBrushFaces(map, {{*source, *original.findFace(vm::vec3d{0, 0, 1})}});
     toolbox.toggleBevelTool();
     auto& tool = toolbox.edgeTool();
     tool.setBevelWidth(4096);
