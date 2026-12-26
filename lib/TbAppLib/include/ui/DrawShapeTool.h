@@ -38,6 +38,8 @@ private:
 public:
   explicit DrawShapeTool(MapDocument& document);
   void update(const vm::bbox3d& bounds);
+  void update(const vm::bbox3d& bounds, bool gridAligned);
+  void updateGridAligned(const vm::bbox3d& bounds);
 
   bool cancel();
 
