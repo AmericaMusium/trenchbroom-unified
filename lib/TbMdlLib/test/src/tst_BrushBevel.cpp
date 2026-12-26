@@ -37,7 +37,7 @@ TEST_CASE("BrushBevel")
   {
     parameters.profile = GENERATE(0.0, 0.25, 0.5, 0.75, 0.95);
     parameters.segments = GENERATE(1u, 4u, 8u);
-    auto result = bevelBrush(source, bounds, format, selection, parameters);
+    auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     const auto& brush = result.value().brush;
     CHECK(brush.closed());
@@ -52,7 +52,7 @@ TEST_CASE("BrushBevel")
   {
     selection.edges.resize(1);
     parameters.size = 16;
-    auto result = bevelBrush(source, bounds, format, selection, parameters);
+    auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     const auto edge = selection.edges.front();
     auto normals = std::vector<vm::vec3d>{};
@@ -79,7 +79,7 @@ TEST_CASE("BrushBevel")
   SECTION("Clamp is local and cannot silently apply with Clamp disabled")
   {
     parameters.size = 100;
-    auto limited = bevelBrush(source, bounds, format, selection, parameters);
+    auto limited = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(limited.is_success());
     CHECK(limited.value().clamped);
     CHECK(limited.value().appliedSize < 64);
@@ -87,17 +87,17 @@ TEST_CASE("BrushBevel")
       builder.createCuboid(vm::bbox3d{{0, 0, 0}, {512, 512, 512}}, "stone").value();
     const auto largeSelection =
       BevelSelection{bevelFaceBoundary(large, {*large.findFace(vm::vec3d{0, 0, 1})}), {}};
-    auto full = bevelBrush(large, bounds, format, largeSelection, parameters);
+    auto full = bevelBrush(large, bounds, largeSelection, parameters);
     REQUIRE(full.is_success());
     CHECK(full.value().appliedSize == 100);
     parameters.clamp = false;
-    CHECK(bevelBrush(source, bounds, format, selection, parameters).is_error());
+    CHECK(bevelBrush(source, bounds, selection, parameters).is_error());
   }
   SECTION("Vertex mode preserves other original vertices")
   {
     parameters.segments = GENERATE(1u, 3u, 6u);
     selection = {{}, {{128, 128, 128}}};
-    auto result = bevelBrush(source, bounds, format, selection, parameters);
+    auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     CHECK_FALSE(result.value().brush.hasVertex({128, 128, 128}, 0.001));
     for (const auto& point : source.vertexPositions())
@@ -108,17 +108,17 @@ TEST_CASE("BrushBevel")
   {
     parameters.size = 0;
     REQUIRE(
-      bevelBrush(source, bounds, format, selection, parameters).value().brush == source);
+      bevelBrush(source, bounds, selection, parameters).value().brush == source);
   }
   SECTION("Vertex Clamp detects opposing caps before their shared faces vanish")
   {
     selection = {{}, {{0, 0, 128}, {128, 0, 128}}};
     parameters.size = 256;
-    const auto result = bevelBrush(source, bounds, format, selection, parameters);
+    const auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     CHECK(result.value().clamped);
     parameters.clamp = false;
-    CHECK(bevelBrush(source, bounds, format, selection, parameters).is_error());
+    CHECK(bevelBrush(source, bounds, selection, parameters).is_error());
   }
   SECTION("Texture scale and offsets survive on original faces")
   {
@@ -129,7 +129,7 @@ TEST_CASE("BrushBevel")
       attributes.setOffset({13.0f, -29.0f});
       source.face(i).setAttributes(attributes);
     }
-    const auto result = bevelBrush(source, bounds, format, selection, parameters);
+    const auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     for (const auto& face : source.faces())
     {
@@ -150,7 +150,7 @@ TEST_CASE("BrushBevel")
     REQUIRE(source.transform(bounds, matrix, true).is_success());
     selection.edges = bevelFaceBoundary(source, {*source.findFace(vm::vec3d{0, 0, 1})});
     parameters.size = 16;
-    const auto result = bevelBrush(source, bounds, format, selection, parameters);
+    const auto result = bevelBrush(source, bounds, selection, parameters);
     REQUIRE(result.is_success());
     CHECK(result.value().brush.closed());
     for (const auto& point : result.value().brush.vertexPositions())
@@ -160,7 +160,7 @@ TEST_CASE("BrushBevel")
   SECTION("Invalid parameters are rejected")
   {
     parameters.profile = -0.5;
-    CHECK(bevelBrush(source, bounds, format, selection, parameters).is_error());
+    CHECK(bevelBrush(source, bounds, selection, parameters).is_error());
   }
 }
 } // namespace tb::mdl

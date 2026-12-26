@@ -41,7 +41,6 @@ std::vector<vm::segment3d> bevelFaceBoundary(
 Result<BevelResult> bevelBrush(
   const Brush& source,
   const vm::bbox3d& worldBounds,
-  MapFormat format,
   const BevelSelection& selection,
   const BevelParameters& parameters);
 } // namespace tb::mdl

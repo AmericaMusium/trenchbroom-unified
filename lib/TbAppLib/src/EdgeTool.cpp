@@ -1743,7 +1743,6 @@ bool EdgeTool::applyConvexPreview()
     auto result = mdl::bevelBrush(
       target.source,
       map.worldBounds(),
-      map.worldNode().mapFormat(),
       selected,
       parameters);
     if (!result)

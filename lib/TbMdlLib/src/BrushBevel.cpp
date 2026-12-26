@@ -345,7 +345,6 @@ std::vector<vm::segment3d> bevelFaceBoundary(
 Result<BevelResult> bevelBrush(
   const Brush& source,
   const vm::bbox3d& bounds,
-  const MapFormat format,
   const BevelSelection& selection,
   const BevelParameters& p)
 {
