@@ -293,7 +293,6 @@ bool facesSurvive(
 Result<Brush> build(
   const Brush& source,
   const vm::bbox3d& bounds,
-  const MapFormat format,
   const std::vector<Cut>& cuts,
   const double size)
 {
@@ -378,7 +377,7 @@ Result<BevelResult> bevelBrush(
   }
   if (size < Margin)
     return Error{"Not enough room for this bevel"};
-  auto brush = build(source, bounds, format, cuts, size);
+  auto brush = build(source, bounds, cuts, size);
   if (!brush)
     return Error{"Bevel is below brush precision; reduce segments or change the size"};
   return BevelResult{std::move(brush).value(), size, size < p.size - 1e-6};
