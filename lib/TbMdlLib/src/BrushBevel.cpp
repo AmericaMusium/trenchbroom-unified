@@ -306,8 +306,10 @@ Result<Brush> build(
     const auto u = vm::normalize(vm::cross(cut.normal, axis)) * extent;
     const auto v = vm::cross(cut.normal, u);
     const auto origin = cut.anchor + cut.normal * (cut.offset * size);
+    const auto& materialFace = source.face(cut.materialFace);
     auto face = BrushFace::create(
-      origin, origin + v, origin + u, source.face(cut.materialFace).attributes(), format);
+      origin, origin + v, origin + u, materialFace.materialName(),
+      materialFace.uvCoordSystem(), materialFace.surfaceAttributes());
     if (!face)
       return Error{"Cannot construct a bevel plane"};
     faces.push_back(std::move(face).value());

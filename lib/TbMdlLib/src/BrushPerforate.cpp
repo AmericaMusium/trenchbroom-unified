@@ -173,7 +173,9 @@ Result<Perforation> perforateBrush(
       const auto b = hole.points[(i + 1) % hole.points.size()] + hole.center;
       const auto p = origin + u * a.x() + v * a.y();
       const auto q = origin + u * b.x() + v * b.y();
-      auto side = BrushFace::create(p, p + normal * 64.0, q, face.attributes(), format);
+      auto side = BrushFace::create(
+        p, p + normal * 64.0, q, face.materialName(), face.uvCoordSystem(),
+        face.surfaceAttributes());
       if (!side)
         return Error{"Could not construct a hole side."};
       contourPlanes.push_back(side.value().boundary());
@@ -197,7 +199,7 @@ Result<Perforation> perforateBrush(
   for (const auto& plug : result.plugs)
     cutters.push_back(&plug);
   auto pieces =
-    source.subtract(format, worldBounds, face.attributes().materialName(), cutters);
+    source.subtract(format, worldBounds, face.materialName(), cutters);
   if (pieces.empty() || pieces.size() > 4096)
     return Error{
       "The requested perforation produces too many pieces or removes the whole brush."};
