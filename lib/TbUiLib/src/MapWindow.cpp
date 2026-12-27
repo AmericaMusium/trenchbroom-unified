@@ -993,7 +993,7 @@ bool configureSpawnMaster(
   sourceEntity.addOrUpdateProperty(SpawnMasterTeleportTargetKey, teleportTargetname);
   sourceEntity.addOrUpdateProperty(SpawnMasterGroupKey, SpawnMasterClosetGroupName);
 
-  auto* parent = mdl::parentForNodes(map, {&source});
+  auto& parent = mdl::parentForNodes(map, {&source});
   auto groupNamesToRemove = collectSpawnMasterGroupNames(map);
   groupNamesToRemove.insert(groupName);
   groupNamesToRemove.insert(SpawnMasterClosetGroupName);
@@ -1045,7 +1045,7 @@ bool configureSpawnMaster(
     return false;
   }
 
-  if (mdl::addNodes(map, {{parent, {closet.release()}}}).empty())
+  if (mdl::addNodes(map, {{&parent, {closet.release()}}}).empty())
   {
     transaction.cancel();
     return false;
@@ -3257,7 +3257,7 @@ void MapWindow::perforateBrush()
   auto& map = m_document->map();
   const auto face = map.selection().brushFaces.front();
   auto dialog = PerforateDialog{
-    face.node()->brush(),
+    face.node().brush(),
     face.faceIndex(),
     map.worldBounds(),
     map.worldNode().mapFormat(),

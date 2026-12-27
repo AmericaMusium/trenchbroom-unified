@@ -1651,13 +1651,15 @@ void MapViewBase::applyDoorButtonPreview(const double elapsedSeconds)
     auto delta = vm::vec3d{};
     if (isTrainPreviewEntity(entry.entity->entity()))
     {
-      auto sourceBounds = vm::bbox3d::builder{};
+      auto sourceBounds = std::optional<vm::bbox3d>{};
       for (const auto& brushState : entry.brushes)
       {
-        sourceBounds.add(brushState.brush.bounds());
+        const auto& bounds = brushState.brush.bounds();
+        sourceBounds = sourceBounds ? vm::merge(*sourceBounds, bounds) : bounds;
       }
-      delta =
-        trainPreviewDelta(map, *entry.entity, sourceBounds.bounds().min, elapsedSeconds);
+      delta = sourceBounds
+        ? trainPreviewDelta(map, *entry.entity, sourceBounds->min, elapsedSeconds)
+        : vm::vec3d{};
     }
     else
     {
@@ -2627,6 +2629,7 @@ void MapViewBase::resizeEvent(QResizeEvent* event)
 {
   RenderView::resizeEvent(event);
   positionTransformHud();
+  positionSmartFaceSelectionPanel();
 }
 
 ActionContext::Type MapViewBase::actionContext() const
@@ -3361,11 +3364,6 @@ void MapViewBase::showPopupMenuLater()
 
 void MapViewBase::beforePopupMenu() {}
 
-void MapViewBase::resizeEvent(QResizeEvent* event)
-{
-  RenderView::resizeEvent(event);
-  positionSmartFaceSelectionPanel();
-}
 
 namespace
 {
