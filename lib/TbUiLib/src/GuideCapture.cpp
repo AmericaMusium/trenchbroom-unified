@@ -537,11 +537,11 @@ private:
       return *m_window;
     }
     auto* bar = m_window->findChild<MapViewBar*>();
-    if (!bar || !bar->toolBook()->currentWidget())
+    if (!bar || !bar->toolPages()->currentWidget())
     {
       throw std::runtime_error{"No active tool settings page"};
     }
-    return *bar->toolBook()->currentWidget();
+    return *bar->toolPages()->currentWidget();
   }
 
   mdl::Node* node(const QString& id)
@@ -666,7 +666,7 @@ private:
           mdl::BrushNode::BrushHitType,
           1.0,
           face.polygon().center(),
-          mdl::BrushFaceHandle{&source, *index}});
+          mdl::BrushFaceHandle{source, *index}});
       if (!tools().faceTool().selectInsetFace(pick))
       {
         throw std::runtime_error{"Inset face selection failed"};
@@ -678,7 +678,7 @@ private:
     }
     else
     {
-      mdl::selectBrushFaces(map(), {mdl::BrushFaceHandle{&source, *index}});
+      mdl::selectBrushFaces(map(), {mdl::BrushFaceHandle{source, *index}});
     }
   }
 
@@ -983,7 +983,7 @@ private:
           mdl::BrushNode::BrushHitType,
           1.0,
           position,
-          mdl::BrushFaceHandle{&source, *index}});
+          mdl::BrushFaceHandle{source, *index}});
       auto& sculpt = tools().sculptTool();
       sculpt.updateBrush(pick);
       sculpt.beginStroke();
