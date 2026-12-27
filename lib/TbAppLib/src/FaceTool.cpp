@@ -30,7 +30,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-#include "Logger.h"
+#include "base/Logger.h"
 #include "NotifierConnection.h"
 #include "PreferenceManager.h"
 #include "Preferences.h"

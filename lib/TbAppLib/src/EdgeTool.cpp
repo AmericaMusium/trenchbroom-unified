@@ -29,7 +29,7 @@
 #include <QSignalBlocker>
 #include <QSpinBox>
 
-#include "Logger.h"
+#include "base/Logger.h"
 #include "NotifierConnection.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"
