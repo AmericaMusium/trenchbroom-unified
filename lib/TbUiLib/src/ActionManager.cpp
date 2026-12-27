@@ -1899,7 +1899,7 @@ void ActionManager::createToolsMenu()
     "Polygon Spawn Tool",
     ActionContext::Any,
     KeySequence{"Shift+F"},
-    [](auto& context) { context.mapWindow().togglePolygonSpawnTool() },
+    [](auto& context) { context.mapWindow().togglePolygonSpawnTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canTogglePolygonSpawnTool();
     },
@@ -1914,7 +1914,7 @@ void ActionManager::createToolsMenu()
     "Generate Terrain",
     ActionContext::Any,
     KeySequence{"Shift+T"},
-    [](auto& context) { context.mapWindow().showTerrainGeneratorDialog() },
+    [](auto& context) { context.mapWindow().showTerrainGeneratorDialog(); },
     [](const auto& context) {
       return context.hasDocument()
              && context.mapWindow().canShowTerrainGeneratorDialog();
@@ -1930,7 +1930,7 @@ void ActionManager::createToolsMenu()
     "Generate Rock",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().showRockGeneratorDialog() },
+    [](auto& context) { context.mapWindow().showRockGeneratorDialog(); },
     [](const auto& context) {
       return context.hasDocument()
              && context.mapWindow().canShowRockGeneratorDialog();
@@ -1946,7 +1946,7 @@ void ActionManager::createToolsMenu()
     "Spawn Master",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().showSpawnMasterDialog() },
+    [](auto& context) { context.mapWindow().showSpawnMasterDialog(); },
     [](const auto& context) {
       return context.hasDocument()
              && context.mapWindow().canShowSpawnMasterDialog();
@@ -1959,7 +1959,7 @@ void ActionManager::createToolsMenu()
     "Grid Rotation",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().showGridRotationDialog() },
+    [](auto& context) { context.mapWindow().showGridRotationDialog(); },
     [](const auto& context) {
       return context.hasDocument()
              && context.mapWindow().canShowGridRotationDialog();
@@ -1975,7 +1975,7 @@ void ActionManager::createToolsMenu()
     "Symmetry Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleSymmetryTool() },
+    [](auto& context) { context.mapWindow().toggleSymmetryTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleSymmetryTool();
     },
@@ -1990,7 +1990,7 @@ void ActionManager::createToolsMenu()
     "Bevel Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleBevelTool() },
+    [](auto& context) { context.mapWindow().toggleBevelTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleBevelTool();
     },
@@ -2005,7 +2005,7 @@ void ActionManager::createToolsMenu()
     "Inset Tool",
     ActionContext::Any,
     KeySequence{"Shift+I"},
-    [](auto& context) { context.mapWindow().toggleInsetTool() },
+    [](auto& context) { context.mapWindow().toggleInsetTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleInsetTool();
     },
@@ -2020,7 +2020,7 @@ void ActionManager::createToolsMenu()
     "Spin Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleSpinTool() },
+    [](auto& context) { context.mapWindow().toggleSpinTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleSpinTool();
     },
@@ -2035,7 +2035,7 @@ void ActionManager::createToolsMenu()
     "Bezier Bend Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleBezierBendTool() },
+    [](auto& context) { context.mapWindow().toggleBezierBendTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleBezierBendTool();
     },
@@ -2050,7 +2050,7 @@ void ActionManager::createToolsMenu()
     "Sculpt Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleSculptTool() },
+    [](auto& context) { context.mapWindow().toggleSculptTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleSculptTool();
     },
@@ -2065,7 +2065,7 @@ void ActionManager::createToolsMenu()
     "Array Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleArrayTool() },
+    [](auto& context) { context.mapWindow().toggleArrayTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleArrayTool();
     },
@@ -2080,7 +2080,7 @@ void ActionManager::createToolsMenu()
     "Subdivision Tool",
     ActionContext::Any,
     KeySequence{},
-    [](auto& context) { context.mapWindow().toggleSubdivisionTool() },
+    [](auto& context) { context.mapWindow().toggleSubdivisionTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canToggleSubdivisionTool();
     },
