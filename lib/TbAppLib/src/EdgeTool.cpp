@@ -1579,7 +1579,7 @@ void EdgeTool::prepareBevelSelection()
   for (auto* node : map.selection().brushes)
     for (const auto& polygon : selectedFaces)
       if (const auto face = node->brush().findFace(polygon))
-        m_bevelFaces.emplace_back(node, *face);
+        m_bevelFaces.emplace_back(*node, *face);
   m_bevelVertices = mdl::VertexHandle::getPositions(
     map.nodeHandles().selectedHandles<mdl::VertexHandle>());
   m_bevelEdges =
