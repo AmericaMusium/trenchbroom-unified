@@ -21,6 +21,8 @@
 
 #include <QComboBox>
 
+#include <algorithm>
+
 #include <array>
 #include <cmath>
 #include <limits>
@@ -40,6 +42,23 @@ inline constexpr auto MaterialBrowserIconSizes = std::array{
   4.5f,
   5.0f,
 };
+
+// Material browser layout metrics and responsive cell sizing.
+inline constexpr float MaterialBrowserOuterMargin = 5.0f;
+inline constexpr float MaterialBrowserCellMargin = 2.5f;
+inline constexpr float MaterialBrowserGroupTitleHeight = 15.0f;
+
+/**
+ * Returns the material cell width to use: the preferred width, clamped to a
+ * sensible minimum and to the width actually available in the layout.
+ */
+inline float responsiveMaterialCellWidth(const float layoutWidth, const float preferredCellWidth)
+{
+  const auto minCellWidth = 64.0f;
+  const auto availableWidth =
+    std::max(layoutWidth - 2.0f * MaterialBrowserOuterMargin, minCellWidth);
+  return std::clamp(preferredCellWidth, minCellWidth, availableWidth);
+}
 
 inline constexpr double WheelAnglePerStep = 120.0;
 inline constexpr double WheelPixelsPerStep = 120.0;

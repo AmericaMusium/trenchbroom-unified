@@ -569,7 +569,7 @@ void MaterialBrowserView::renderGroupToggleButtons(
   gl::Gl& gl, Layout& layout, const float y, const float height)
 {
   using ButtonVertex = gl::VertexTypes::P2C4::Vertex;
-  using TextVertex = gl::VertexTypes::P2UV2C4::Vertex;
+  using TextVertex = gl::VertexTypes::P2Uv2C4::Vertex;
 
   auto buttonVertices = std::vector<ButtonVertex>{};
   auto textVertices = std::vector<TextVertex>{};
