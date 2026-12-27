@@ -177,7 +177,7 @@ vm::vec3d snapNearGrid(const mdl::Grid& grid, const vm::vec3d& point)
 
 std::optional<vm::bbox3d> computeSceneBounds(const aiScene& scene)
 {
-  auto builder = vm::bbox3d::builder{};
+  auto bounds = std::optional<vm::bbox3d>{};
 
   for (auto meshIndex = 0u; meshIndex < scene.mNumMeshes; ++meshIndex)
   {
@@ -189,11 +189,12 @@ std::optional<vm::bbox3d> computeSceneBounds(const aiScene& scene)
 
     for (auto vertexIndex = 0u; vertexIndex < mesh->mNumVertices; ++vertexIndex)
     {
-      builder.add(aiVecToVm(mesh->mVertices[vertexIndex]));
+      const auto vertex = aiVecToVm(mesh->mVertices[vertexIndex]);
+      bounds = bounds ? vm::merge(*bounds, vm::bbox3d{vertex, vertex}) : vm::bbox3d{vertex, vertex};
     }
   }
 
-  return builder.initialized() ? std::optional{builder.bounds()} : std::nullopt;
+  return bounds;
 }
 
 double importScaleForBounds(const vm::bbox3d& bounds)
