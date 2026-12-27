@@ -698,7 +698,7 @@ bool transformSelectedBrushFaces(mdl::Map& map, const vm::mat4x4d& transform)
 
   for (const auto& brushFace : brushFaces)
   {
-    auto* brushNode = brushFace.node();
+    auto* brushNode = &brushFace.node();
     if (std::ranges::find(processedBrushes, brushNode) != std::end(processedBrushes))
     {
       continue;
@@ -709,7 +709,7 @@ bool transformSelectedBrushFaces(mdl::Map& map, const vm::mat4x4d& transform)
     auto facesToMove = std::vector<vm::polygon3d>{};
     for (const auto& otherFace : brushFaces)
     {
-      if (otherFace.node() == brushNode)
+      if (&otherFace.node() == brushNode)
       {
         facesToMove.push_back(brush.face(otherFace.faceIndex()).polygon());
       }
