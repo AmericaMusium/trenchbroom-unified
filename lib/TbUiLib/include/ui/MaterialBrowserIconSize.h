@@ -19,7 +19,12 @@
 
 #pragma once
 
+#include <QComboBox>
+
 #include <array>
+#include <cmath>
+#include <limits>
+#include <optional>
 
 namespace tb::ui
 {
@@ -35,5 +40,45 @@ inline constexpr auto MaterialBrowserIconSizes = std::array{
   4.5f,
   5.0f,
 };
+
+inline constexpr double WheelAnglePerStep = 120.0;
+inline constexpr double WheelPixelsPerStep = 120.0;
+
+/**
+ * Returns the icon size corresponding to the given combo box index, or
+ * std::nullopt if the index is out of bounds. Combo box items are populated
+ * in the order of MaterialBrowserIconSizes.
+ */
+inline std::optional<float> iconSizeForComboIndex(const QComboBox* combo, const int index)
+{
+  if (combo == nullptr || index < 0 || index >= combo->count())
+  {
+    return std::nullopt;
+  }
+  const auto i = std::clamp(index, 0, int(MaterialBrowserIconSizes.size()) - 1);
+  return MaterialBrowserIconSizes[size_t(i)];
+}
+
+/**
+ * Steps the given icon size by the given number of steps through
+ * MaterialBrowserIconSizes, clamped to the available range.
+ */
+inline float stepMaterialBrowserIconSize(const float size, const int steps)
+{
+  auto index = size_t{0};
+  auto bestDistance = std::numeric_limits<float>::max();
+  for (size_t i = 0; i < MaterialBrowserIconSizes.size(); ++i)
+  {
+    const auto distance = std::abs(MaterialBrowserIconSizes[i] - size);
+    if (distance < bestDistance)
+    {
+      bestDistance = distance;
+      index = i;
+    }
+  }
+  const auto stepped =
+    std::clamp(int(index) + steps, 0, int(MaterialBrowserIconSizes.size()) - 1);
+  return MaterialBrowserIconSizes[size_t(stepped)];
+}
 
 } // namespace tb::ui
