@@ -141,7 +141,7 @@ private:
 
     auto* layout = new QHBoxLayout{};
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(LayoutConstants::MediumHMargin);
+    layout->setSpacing(6 /* LayoutConstants::MediumHMargin */);
     layout->addWidget(label, 0, Qt::AlignVCenter);
     layout->addWidget(new QLabel{tr("Amount")}, 0, Qt::AlignVCenter);
     layout->addWidget(m_amount, 0, Qt::AlignVCenter);
@@ -254,7 +254,7 @@ private:
 
     auto* layout = new QHBoxLayout{};
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(LayoutConstants::MediumHMargin);
+    layout->setSpacing(6 /* LayoutConstants::MediumHMargin */);
     layout->addWidget(label, 0, Qt::AlignVCenter);
     layout->addWidget(new QLabel{tr("Segments")}, 0, Qt::AlignVCenter);
     layout->addWidget(m_segments, 0, Qt::AlignVCenter);

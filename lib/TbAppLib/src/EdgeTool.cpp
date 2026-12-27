@@ -1587,8 +1587,8 @@ void EdgeTool::prepareBevelSelection()
   m_convexTargets.clear();
   auto nodes = map.selection().brushes;
   for (const auto& face : m_bevelFaces)
-    if (std::ranges::find(nodes, face.node()) == nodes.end())
-      nodes.push_back(face.node());
+    if (std::ranges::find(nodes, &face.node()) == nodes.end())
+      nodes.push_back(&face.node());
   for (auto* node : nodes)
     m_convexTargets.push_back({node, node->brush(), {}});
   if (!m_bevelFaces.empty())
