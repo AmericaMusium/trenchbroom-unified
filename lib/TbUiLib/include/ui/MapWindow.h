@@ -19,7 +19,9 @@
 
 #pragma once
 
+#include <QComboBox>
 #include <QDialog>
+#include <QToolButton>
 #include <QMainWindow>
 #include <QPointer>
 

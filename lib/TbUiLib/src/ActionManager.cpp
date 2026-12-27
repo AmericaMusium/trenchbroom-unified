@@ -1884,7 +1884,7 @@ void ActionManager::createToolsMenu()
     "Polygon Cut Tool",
     ActionContext::Any,
     KeySequence{"Shift+C"},
-    [](auto& context) { context.mapWindow().togglePolygonCutTool() },
+    [](auto& context) { context.mapWindow().togglePolygonCutTool(); },
     [](const auto& context) {
       return context.hasDocument() && context.mapWindow().canTogglePolygonCutTool();
     },
