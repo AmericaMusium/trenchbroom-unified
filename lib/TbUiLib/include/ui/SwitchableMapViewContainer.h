@@ -124,7 +124,6 @@ public:
   MapViewToolBox& toolBox();
 
 
-  ClipTool& clipTool();
 
   bool polygonCutToolActive() const;
   bool canTogglePolygonCutTool() const;
@@ -134,17 +133,8 @@ public:
   bool canTogglePolygonSpawnTool() const;
   void togglePolygonSpawnTool();
 
-  bool rotateToolActive() const;
-  bool canToggleRotateTool() const;
-  void toggleRotateTool();
 
-  bool scaleToolActive() const;
-  bool canToggleScaleTool() const;
-  void toggleScaleTool();
 
-  bool shearToolActive() const;
-  bool canToggleShearTool() const;
-  void toggleShearTool();
 
   bool symmetryToolActive() const;
   bool symmetryToolPanelSelected() const;
@@ -152,23 +142,15 @@ public:
   bool canToggleSymmetryTool() const;
   void toggleSymmetryTool();
 
-  bool canToggleVertexTools() const;
-  bool anyVertexToolActive() const;
-  bool vertexToolActive() const;
-  bool edgeToolActive() const;
   bool bevelToolActive() const;
-  bool faceToolActive() const;
   bool insetToolActive() const;
   bool spinToolActive() const;
   bool bezierBendToolActive() const;
   bool sculptToolActive() const;
   bool arrayToolActive() const;
-  void toggleVertexTool();
-  void toggleEdgeTool();
   bool canToggleBevelTool() const;
   void toggleBevelTool();
   void applyBevelTool();
-  void toggleFaceTool();
   bool canToggleInsetTool() const;
   void toggleInsetTool();
   void applyInsetTool();
@@ -187,9 +169,6 @@ public:
   bool canToggleSubdivisionTool() const;
   void toggleSubdivisionTool();
   void applySubdivisionTool();
-  VertexTool& vertexTool();
-  EdgeTool& edgeTool();
-  FaceTool& faceTool();
   MapViewToolBox& mapViewToolBox();
 
   bool canMoveCameraToNextTracePoint() const;
