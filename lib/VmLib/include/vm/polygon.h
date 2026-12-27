@@ -318,4 +318,89 @@ using polygon2d = polygon<double, 2>;
 using polygon3f = polygon<float, 3>;
 using polygon3d = polygon<double, 3>;
 
+
+/**
+ * Compares the given polygons, ignoring the orientation of the vertices.
+ *
+ * The polygons are compared by comparing the vertices lexicographically, first
+ * in the given order, and then, if that fails, in reverse order starting from
+ * the second vertex. This allows polygons which differ only by a rotation of
+ * their vertex order to compare as equal.
+ *
+ * @tparam T the component type
+ * @tparam S the number of components
+ * @param lhs the first polygon
+ * @param rhs the second polygon
+ * @param epsilon an epsilon value
+ * @return -1 if the first polygon is less than the second polygon, +1 in the opposite
+ * case, and 0 otherwise
+ */
+template <typename T, size_t S>
+std::strong_ordering compareUnoriented(
+  const polygon<T, S>& lhs,
+  const polygon<T, S>& rhs,
+  const T epsilon = static_cast<T>(0.0))
+{
+  const auto& lhsVerts = lhs.vertices();
+  const auto& rhsVerts = rhs.vertices();
+
+  if (lhsVerts.size() < rhsVerts.size())
+  {
+    return std::strong_ordering::less;
+  }
+
+  if (lhsVerts.size() > rhsVerts.size())
+  {
+    return std::strong_ordering::greater;
+  }
+
+  const auto count = lhsVerts.size();
+  if (count == 0)
+  {
+    return std::strong_ordering::equal;
+  }
+
+  // Compare first:
+  if (const auto cmp0 = compare(lhsVerts[0], rhsVerts[0], epsilon); cmp0 != 0)
+  {
+    return cmp0;
+  }
+
+  if (count == 1)
+  {
+    return std::strong_ordering::equal;
+  }
+
+  // First vertices are identical. Now compare my second with other's second.
+  if (const auto cmp1 = compare(lhsVerts[1], rhsVerts[1], epsilon); cmp1 != 0)
+  {
+    // The second vertices are not identical, so we attempt a backward compare.
+    size_t i = 1;
+    while (i < count)
+    {
+      const auto j = count - i;
+      if (const auto cmp = compare(lhsVerts[i], rhsVerts[j], epsilon); cmp != 0)
+      {
+        // Backward compare failed, so make a forward compare
+        return compare(
+          std::next(std::begin(lhsVerts), 2),
+          std::end(lhsVerts),
+          std::next(std::begin(rhsVerts), 2),
+          std::end(rhsVerts),
+          epsilon);
+      }
+      ++i;
+    }
+    return std::strong_ordering::equal;
+  }
+
+  // The second vertices are also identical, so we just do a forward compare.
+  return compare(
+    std::next(std::begin(lhsVerts), 2),
+    std::end(lhsVerts),
+    std::next(std::begin(rhsVerts), 2),
+    std::end(rhsVerts),
+    epsilon);
+}
+
 } // namespace vm

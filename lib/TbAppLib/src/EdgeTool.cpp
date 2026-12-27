@@ -51,6 +51,7 @@
 #include "ui/MapDocument.h"
 
 #include "kd/contracts.h"
+#include "kd/flat_map.h"
 #include "kd/map_utils.h"
 #include "kd/result.h"
 #include "kd/string_format.h"
@@ -1992,7 +1993,7 @@ bool EdgeTool::applyChamferPreview(
   if (clampedCurve >= -GeometryEpsilon)
   {
     auto nodesToUpdate = std::vector<std::pair<mdl::Node*, mdl::NodeContents>>{};
-    auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+    auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
     auto originalNodes = std::vector<mdl::Node*>{};
     if (targetKeepCutGeometry)
     {
@@ -2093,7 +2094,7 @@ bool EdgeTool::applyChamferPreview(
   }
   else
   {
-    auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+    auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
     auto originalNodes = std::vector<mdl::Node*>{};
     originalNodes.reserve(m_chamfer->brushes.size());
 
