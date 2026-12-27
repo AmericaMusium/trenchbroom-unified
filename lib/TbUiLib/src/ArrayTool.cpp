@@ -1013,11 +1013,7 @@ bool ArrayTool::rebuildPreview()
 
   auto& map = m_document.map();
   auto* sourceNode = map.selection().nodes.front();
-  auto* parent = mdl::parentForNodes(map, {sourceNode});
-  if (!parent)
-  {
-    return false;
-  }
+  auto& parent = mdl::parentForNodes(map, {sourceNode});
 
   auto deltas = deltasForSettings(*this);
   if (deltas.empty())
@@ -1026,7 +1022,7 @@ bool ArrayTool::rebuildPreview()
   }
 
   auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
-  auto& children = nodesToAdd[parent];
+  auto& children = nodesToAdd[&parent];
   children.reserve(deltas.size());
 
   for (const auto& delta : deltas)
