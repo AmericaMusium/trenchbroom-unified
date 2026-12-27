@@ -1724,7 +1724,7 @@ bool EdgeTool::applyConvexPreview()
     {
       auto faces = std::vector<size_t>{};
       for (const auto& face : m_bevelFaces)
-        if (face.node() == target.node)
+        if (&face.node() == target.node)
           faces.push_back(face.faceIndex());
       selected.edges = mdl::bevelFaceBoundary(target.source, faces);
     }

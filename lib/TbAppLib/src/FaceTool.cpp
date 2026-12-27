@@ -494,7 +494,7 @@ bool sameFaceHandles(
     auto found = false;
     for (size_t i = 0u; i < rhs.size(); ++i)
     {
-      if (!used[i] && compareUnoriented(left, rhs[i], SpinEpsilon) == 0)
+      if (!used[i] && vm::compareUnoriented(left, rhs[i], SpinEpsilon) == 0)
       {
         used[i] = true;
         found = true;
@@ -904,7 +904,7 @@ bool FaceTool::selectInsetFace(const mdl::PickResult& pickResult)
 
   for (const auto& hit : pickResult.all())
   {
-    if (const auto face = mdl::hitToFaceHandle(hit); face && face->node()->selected())
+    if (const auto face = mdl::hitToFaceHandle(hit); face && face->node().selected())
     {
       geometryHandles().deselectAll();
       geometryHandles().select(face->face().polygon());
