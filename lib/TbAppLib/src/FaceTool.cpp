@@ -31,8 +31,8 @@
 #include <QVBoxLayout>
 
 #include "base/Logger.h"
-#include "NotifierConnection.h"
-#include "PreferenceManager.h"
+#include "base/NotifierConnection.h"
+#include "base/PreferenceManager.h"
 #include "Preferences.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"

@@ -30,7 +30,7 @@
 #include <QSpinBox>
 
 #include "base/Logger.h"
-#include "NotifierConnection.h"
+#include "base/NotifierConnection.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"
 #include "mdl/BrushGeometry.h"
