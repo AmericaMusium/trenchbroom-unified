@@ -122,16 +122,8 @@ public:
 
   const MapViewToolBox& toolBox() const;
   MapViewToolBox& toolBox();
-  bool anyModalToolActive() const;
-  void deactivateCurrentTool();
 
-  bool assembleBrushToolActive() const;
-  bool canToggleAssembleBrushTool() const;
-  void toggleAssembleBrushTool();
 
-  bool clipToolActive() const;
-  bool canToggleClipTool() const;
-  void toggleClipTool();
   ClipTool& clipTool();
 
   bool polygonCutToolActive() const;
