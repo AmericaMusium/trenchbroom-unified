@@ -57,6 +57,7 @@
 #include "ui/MapDocument.h"
 
 #include "kd/contracts.h"
+#include "kd/flat_map.h"
 #include "kd/ranges/to.h"
 #include "kd/map_utils.h"
 #include "kd/result.h"
@@ -1670,7 +1671,7 @@ bool FaceTool::applySpinSettingsPreview()
   m_spin->previewBrushNodes.clear();
   map.rollbackTransaction();
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
 
   for (const auto& spinBrush : m_spin->brushes)
   {
@@ -1884,7 +1885,7 @@ bool FaceTool::applyInsetPreview(const double targetAmount)
 
   map.rollbackTransaction();
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto originalNodes = std::vector<mdl::Node*>{};
   originalNodes.reserve(m_inset->brushes.size());
 

@@ -52,6 +52,7 @@
 
 #include "kd/ranges/to.h"
 #include "kd/result.h"
+#include "kd/flat_map.h"
 #include "kd/set_temp.h"
 
 #include "vm/abstract_line.h"
@@ -781,7 +782,7 @@ void PolygonCutTool::performCut()
     return;
   }
 
-  auto toAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto toAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto toRemove = std::vector<mdl::Node*>{};
 
   for (const auto* brushNode : brushNodes)
@@ -931,7 +932,7 @@ void PolygonCutTool::performSpawnBrush()
     return;
   }
 
-  auto toAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto toAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto& nodes = toAdd[brushNodes.front()->parent()];
   for (const auto& polygon : polygons)
   {

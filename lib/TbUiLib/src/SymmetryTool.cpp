@@ -18,6 +18,7 @@
  */
 
 #include "ui/SymmetryTool.h"
+#include "kd/flat_map.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -1267,7 +1268,7 @@ void SymmetryTool::rebuildMirroredMaster(
   }
 
   auto& map = m_document.map();
-  auto toAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto toAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto& nodes = toAdd[masterNode.parent()];
   auto addedSides = std::vector<size_t>{};
 
@@ -1392,7 +1393,7 @@ bool SymmetryTool::replaceMasterFromGeneratedSide(
     return false;
   }
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto& addedNodesForParent = nodesToAdd[masterNode->parent()];
   for (auto& clone : clonedMasters)
   {

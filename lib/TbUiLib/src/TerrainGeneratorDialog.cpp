@@ -18,6 +18,7 @@
  */
 
 #include "ui/TerrainGeneratorDialog.h"
+#include "kd/flat_map.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -399,7 +400,7 @@ std::vector<mdl::BrushNode*> createTerrainNodes(
   return result;
 }
 
-void deleteNodes(const std::map<mdl::Node*, std::vector<mdl::Node*>>& nodes)
+void deleteNodes(const kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>& nodes)
 {
   for (const auto& [parent, children] : nodes)
   {
@@ -624,7 +625,7 @@ void TerrainGeneratorDialog::updatePreview()
     m_triangularGrid->isChecked(),
     m_createGroup->isChecked()};
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto originalNodes = std::vector<mdl::Node*>{};
   originalNodes.reserve(m_sourceBrushes.size());
   auto usedGroupNames = std::set<std::string>{};

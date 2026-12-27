@@ -53,6 +53,7 @@
 #include <QWidget>
 
 #include "kd/result.h"
+#include "kd/flat_map.h"
 #include "kd/map_utils.h"
 
 #include "vm/mat_ext.h"
@@ -1384,7 +1385,7 @@ bool BezierBendTool::applyPreview()
 
   if (m_subdivisions > 0)
   {
-    auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+    auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
     auto originalNodes = std::vector<mdl::Node*>{};
     originalNodes.reserve(m_bend->brushes.size());
 

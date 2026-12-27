@@ -18,6 +18,7 @@
  */
 
 #include "ui/RockGeneratorDialog.h"
+#include "kd/flat_map.h"
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -337,7 +338,7 @@ std::vector<mdl::Brush> createRockBrushes(
   return brushes;
 }
 
-void deleteNodes(const std::map<mdl::Node*, std::vector<mdl::Node*>>& nodes)
+void deleteNodes(const kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>& nodes)
 {
   for (const auto& [parent, children] : nodes)
   {
@@ -496,7 +497,7 @@ void RockGeneratorDialog::updatePreview()
     m_thickness->value(),
     m_createGroup->isChecked()};
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto originalNodes = std::vector<mdl::Node*>{};
   originalNodes.reserve(m_sourceBrushes.size());
   auto usedGroupNames = std::set<std::string>{};

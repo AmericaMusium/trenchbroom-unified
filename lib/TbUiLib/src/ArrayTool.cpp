@@ -18,6 +18,7 @@
  */
 
 #include "ui/ArrayTool.h"
+#include "kd/flat_map.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -1024,7 +1025,7 @@ bool ArrayTool::rebuildPreview()
     return false;
   }
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   auto& children = nodesToAdd[parent];
   children.reserve(deltas.size());
 

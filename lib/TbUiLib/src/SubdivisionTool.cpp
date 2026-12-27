@@ -51,6 +51,7 @@
 #include "ui/ViewConstants.h"
 
 #include "kd/contracts.h"
+#include "kd/flat_map.h"
 #include "kd/map_utils.h"
 #include "kd/result.h"
 #include "kd/ranges/contains.h"
@@ -1478,7 +1479,7 @@ bool SubdivisionTool::rebuildPreview()
     return false;
   }
 
-  auto nodesToAdd = std::map<mdl::Node*, std::vector<mdl::Node*>>{};
+  auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{};
   for (auto& generated : generatedBrushes)
   {
     if (generated.parent != nullptr)
