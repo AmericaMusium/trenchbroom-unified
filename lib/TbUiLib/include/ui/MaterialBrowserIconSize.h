@@ -48,6 +48,9 @@ inline constexpr float MaterialBrowserOuterMargin = 5.0f;
 inline constexpr float MaterialBrowserCellMargin = 2.5f;
 inline constexpr float MaterialBrowserGroupTitleHeight = 15.0f;
 inline constexpr float GroupToggleButtonTextMargin = 4.0f;
+inline constexpr float GroupToggleButtonWidth = 60.0f;
+inline constexpr float GroupToggleButtonHorizontalMargin = 4.0f;
+inline constexpr float GroupToggleButtonVerticalMargin = 2.0f;
 
 /**
  * Returns the material cell width to use: the preferred width, clamped to a
