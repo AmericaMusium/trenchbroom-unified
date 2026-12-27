@@ -22,6 +22,7 @@
 #include "kd/contracts.h"
 
 #include <QStackedLayout>
+#include <QWidget>
 
 namespace tb::ui
 {
