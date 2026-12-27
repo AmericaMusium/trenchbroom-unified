@@ -64,6 +64,7 @@
 #include "kd/string_format.h"
 
 #include "vm/mat_ext.h"
+#include "vm/polygon.h"
 
 #include <algorithm>
 #include <cmath>
