@@ -19,7 +19,7 @@
 
 #include "ui/ModelBrushImporter.h"
 
-#include "Error.h"
+#include "base/Error.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"

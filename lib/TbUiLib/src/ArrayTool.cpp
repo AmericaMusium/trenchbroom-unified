@@ -32,9 +32,9 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-#include "Logger.h"
-#include "NotifierConnection.h"
-#include "Uuid.h"
+#include "base/Logger.h"
+#include "base/NotifierConnection.h"
+#include "base/Uuid.h"
 #include "mdl/BrushNode.h"
 #include "mdl/EditorContext.h"
 #include "mdl/Entity.h"

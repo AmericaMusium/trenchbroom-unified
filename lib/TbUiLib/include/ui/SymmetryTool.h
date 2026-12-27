@@ -20,7 +20,7 @@
 #pragma once
 
 #include "base/Notifier.h"
-#include "NotifierConnection.h"
+#include "base/NotifierConnection.h"
 #include "mdl/Node.h"
 #include "mdl/NodeContents.h"
 #include "ui/Tool.h"

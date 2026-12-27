@@ -8,8 +8,8 @@
 #include <QSignalBlocker>
 #include <QSlider>
 
-#include "PreferenceManager.h"
-#include "Preferences.h"
+#include "base/PreferenceManager.h"
+#include "prefs/Preferences.h"
 #include "mdl/Map.h"
 #include "mdl/Selection.h"
 #include "ui/MapDocument.h"

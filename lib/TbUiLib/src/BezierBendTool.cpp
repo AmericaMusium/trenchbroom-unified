@@ -19,10 +19,10 @@
 
 #include "ui/BezierBendTool.h"
 
-#include "Logger.h"
-#include "NotifierConnection.h"
-#include "PreferenceManager.h"
-#include "Preferences.h"
+#include "base/Logger.h"
+#include "base/NotifierConnection.h"
+#include "base/PreferenceManager.h"
+#include "prefs/Preferences.h"
 #include "gl/Camera.h"
 #include "mdl/BrushNode.h"
 #include "mdl/BrushBuilder.h"

@@ -28,8 +28,8 @@
 #include <QSpinBox>
 #include <QWidget>
 
-#include "Logger.h"
-#include "NotifierConnection.h"
+#include "base/Logger.h"
+#include "base/NotifierConnection.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"

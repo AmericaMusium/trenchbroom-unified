@@ -19,8 +19,8 @@
 
 #include "ui/BezierBendToolController.h"
 
-#include "PreferenceManager.h"
-#include "Preferences.h"
+#include "base/PreferenceManager.h"
+#include "prefs/Preferences.h"
 #include "mdl/Hit.h"
 #include "mdl/HitFilter.h"
 #include "ui/BezierBendTool.h"

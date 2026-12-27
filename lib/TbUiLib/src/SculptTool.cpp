@@ -26,7 +26,7 @@
 #include <QLabel>
 #include <QSignalBlocker>
 
-#include "Logger.h"
+#include "base/Logger.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"

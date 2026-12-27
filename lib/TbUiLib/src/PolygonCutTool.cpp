@@ -25,9 +25,9 @@
 #include <QSignalBlocker>
 #include <QSpinBox>
 
-#include "Logger.h"
-#include "PreferenceManager.h"
-#include "Preferences.h"
+#include "base/Logger.h"
+#include "base/PreferenceManager.h"
+#include "prefs/Preferences.h"
 #include "gl/Camera.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"

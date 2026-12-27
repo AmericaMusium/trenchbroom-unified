@@ -28,8 +28,8 @@
 #include <QLabel>
 #include <QTimer>
 
-#include "Logger.h"
-#include "Uuid.h"
+#include "base/Logger.h"
+#include "base/Uuid.h"
 #include "mdl/BrushNode.h"
 #include "mdl/EditorContext.h"
 #include "mdl/Entity.h"

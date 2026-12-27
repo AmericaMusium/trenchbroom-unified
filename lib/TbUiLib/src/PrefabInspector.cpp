@@ -19,8 +19,8 @@
 
 #include "ui/PrefabInspector.h"
 
-#include "Logger.h"
-#include "SimpleParserStatus.h"
+#include "base/Logger.h"
+#include "base/SimpleParserStatus.h"
 #include "mdl/BrushNode.h"
 #include "mdl/GameConfig.h"
 #include "mdl/GameInfo.h"
