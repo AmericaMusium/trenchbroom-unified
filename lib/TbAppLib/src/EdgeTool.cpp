@@ -49,7 +49,6 @@
 #include "mdl/WorldNode.h"
 #include "mdl/BrushFaceAttributes.h"
 #include "ui/MapDocument.h"
-#include "ui/ViewConstants.h"
 
 #include "kd/contracts.h"
 #include "kd/map_utils.h"

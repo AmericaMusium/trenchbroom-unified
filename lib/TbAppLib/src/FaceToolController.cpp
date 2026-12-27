@@ -23,7 +23,7 @@
 #include "ui/FaceTool.h"
 #include "ui/NodeHandleToolControllerParts.h"
 #include "base/PreferenceManager.h"
-#include "Preferences.h"
+#include "prefs/Preferences.h"
 #include "mdl/Hit.h"
 #include "mdl/HitFilter.h"
 #include "ui/HandleDragTracker.h"

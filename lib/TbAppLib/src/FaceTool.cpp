@@ -33,7 +33,7 @@
 #include "base/Logger.h"
 #include "base/NotifierConnection.h"
 #include "base/PreferenceManager.h"
-#include "Preferences.h"
+#include "prefs/Preferences.h"
 #include "mdl/Brush.h"
 #include "mdl/BrushBuilder.h"
 #include "mdl/BrushFace.h"
@@ -55,7 +55,6 @@
 #include "mdl/WorldNode.h"
 #include "render/RenderService.h"
 #include "ui/MapDocument.h"
-#include "ui/ViewConstants.h"
 
 #include "kd/contracts.h"
 #include "kd/ranges/to.h"
