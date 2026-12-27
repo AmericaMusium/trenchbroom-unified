@@ -50,6 +50,8 @@
 
 #include "kd/contracts.h"
 #include "kd/ranges/contains.h"
+#include "kd/ranges/repeat_view.h"
+#include "kd/ranges/stride_view.h"
 #include "kd/ranges/to.h"
 #include "kd/ranges/zip_view.h"
 #include "kd/string_compare.h"
