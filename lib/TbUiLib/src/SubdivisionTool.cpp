@@ -1333,7 +1333,7 @@ void SubdivisionTool::collectSourceTargets()
   {
     for (const auto& handle : selection.brushFaces)
     {
-      auto* node = handle.node();
+      auto* node = &handle.node();
       if (node == nullptr || handle.faceIndex() >= node->brush().faceCount())
       {
         continue;

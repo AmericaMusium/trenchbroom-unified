@@ -155,7 +155,7 @@ bool componentsUseDistinctBrushes(
 {
   return std::ranges::none_of(lhs, [&](const auto& lhsFace) {
     return std::ranges::any_of(
-      rhs, [&](const auto& rhsFace) { return lhsFace.node() == rhsFace.node(); });
+      rhs, [&](const auto& rhsFace) { return &lhsFace.node() == &rhsFace.node(); });
   });
 }
 
