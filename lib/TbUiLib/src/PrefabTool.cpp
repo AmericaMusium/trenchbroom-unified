@@ -803,7 +803,7 @@ bool PrefabTool::createPrefab(const std::string& payload)
   mdl::resetLinkIds(prefabGroups);
 
   auto nodesToAdd = kdl::flat_map<mdl::Node*, std::vector<mdl::Node*>>{
-    {mdl::parentForNodes(map), std::move(nodes)}};
+    {&mdl::parentForNodes(map), std::move(nodes)}};
   m_prefabNodes = mdl::addNodes(map, nodesToAdd);
   if (m_prefabNodes.empty())
   {
@@ -874,7 +874,7 @@ void PrefabTool::updatePrefabPosition3D(
     {
       if (const auto candidate = mdl::hitToFaceHandle(hit))
       {
-        if (prefabContainsNode(m_prefabNodes, *candidate->node()))
+        if (prefabContainsNode(m_prefabNodes, candidate->node()))
         {
           break;
         }

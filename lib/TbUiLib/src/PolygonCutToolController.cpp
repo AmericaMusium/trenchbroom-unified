@@ -57,7 +57,7 @@ DragHandleSnapper makePlaneHandleSnapper(const mdl::Grid& grid, const vm::plane3
 
 bool selectableCutFace(const mdl::BrushFaceHandle& faceHandle)
 {
-  return faceHandle.node()->selected() || faceHandle.node()->transitivelySelected()
+  return faceHandle.node().selected() || faceHandle.node().transitivelySelected()
          || faceHandle.face().selected();
 }
 
