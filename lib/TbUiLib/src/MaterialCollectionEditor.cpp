@@ -59,6 +59,9 @@
 #include "kd/string_utils.h"
 #include "kd/vector_utils.h"
 #include "kd/ranges/contains.h"
+#include "fs/DiskIO.h"
+#include "fs/DiskFileSystem.h"
+#include "fs/PathInfo.h"
 
 #include <fmt/format.h>
 
