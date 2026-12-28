@@ -60,6 +60,10 @@
 #include "kd/vector_utils.h"
 #include "kd/ranges/contains.h"
 #include "fs/DiskIO.h"
+#include "fs/TraversalMode.h"
+#include "base/Result.h"
+
+#include <fstream>
 #include "fs/DiskFileSystem.h"
 #include "fs/PathInfo.h"
 
@@ -421,11 +425,15 @@ Result<std::filesystem::path> writeTextureFolderWad(
   const auto wadPath = folderPath / "__tb_texture_folder.wad";
 
   return buildTextureFolderWadLumps(folderPath, palette)
-         | kdl::and_then([&](const auto& lumps) {
-             return fs::Disk::withOutputStream(
-                      wadPath,
-                      std::ios_base::out | std::ios_base::binary,
-                      [&](auto& stream) {
+         | kdl::and_then([&](const auto& lumps) -> Result<std::filesystem::path> {
+             auto stream = std::ofstream{
+               wadPath, std::ios_base::out | std::ios_base::binary};
+             if (!stream.is_open())
+             {
+               return Error{"Cannot open file: " + wadPath.string()};
+             }
+             const auto writeStream = [&]() {
+
                         stream.write("WAD2", 4);
                         writeInt32(stream, static_cast<int32_t>(lumps.size()));
                         writeInt32(stream, 0);
@@ -457,8 +465,13 @@ Result<std::filesystem::path> writeTextureFolderWad(
 
                         stream.seekp(8);
                         writeInt32(stream, directoryOffset);
-                      })
-                    | kdl::transform([&]() { return wadPath; });
+             };
+             writeStream();
+             if (!stream.good())
+             {
+               return Error{"Cannot write file: " + wadPath.string()};
+             }
+             return Result<std::filesystem::path>{wadPath};
            });
 }
 
