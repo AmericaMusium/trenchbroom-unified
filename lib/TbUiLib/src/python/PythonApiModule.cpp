@@ -5900,7 +5900,7 @@ void defineModule(py::module_& module)
     {
       return selectedAllEntities(selection);
     }
-    return tb::ui::selectedEntities(selection);
+    return selectedAllEntities(selection);
   };
   auto selectedFaces = [currentSelection]() {
     auto selection = currentSelection();
@@ -6180,7 +6180,7 @@ void defineModule(py::module_& module)
     {
       return py::cast(brushes);
     }
-    return py::cast(tb::ui::selectedEntities(selection));
+    return py::cast(selectedAllEntities(selection));
   };
 
   [[maybe_unused]] auto deleteSelectionHelper = [currentSelection]() {
