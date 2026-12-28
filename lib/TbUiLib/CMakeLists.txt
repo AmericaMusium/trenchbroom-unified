@@ -530,6 +530,7 @@ target_sources(TbUiLib
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/McpSettingsWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ExtensionsPreferencePane.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/GeneralPreferencePane.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ReyondToolsPreferencePane.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModelBrushImporter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModEditor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/ui/ModelBrowser.h
