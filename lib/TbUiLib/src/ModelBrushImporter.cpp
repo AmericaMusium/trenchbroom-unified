@@ -1159,7 +1159,7 @@ Result<ModelBrushImportResult> importModelAsBrushes(
   mdl::deselectAll(map);
 
   auto* groupNode = static_cast<mdl::Node*>(group.release());
-  const auto addedNodes = mdl::addNodes(map, {{mdl::parentForNodes(map), {groupNode}}});
+  const auto addedNodes = mdl::addNodes(map, {{&mdl::parentForNodes(map), {groupNode}}});
   if (addedNodes.empty())
   {
     transaction.cancel();
