@@ -581,17 +581,17 @@ void MaterialCollectionEditor::refreshTextureFolders()
     }
 
     auto exportErrors = std::vector<std::string>{};
-    paletteResult | kdl::transform([&](const auto& palette) {
+    static_cast<void>(paletteResult | kdl::transform([&](const auto& palette) {
       for (const auto& folderPath : textureFolderPaths)
       {
-        writeTextureFolderWad(folderPath, palette)
+        static_cast<void>(writeTextureFolderWad(folderPath, palette)
           | kdl::transform(
             [&](const auto& wadPath) { addWadToWorldspawn(m_document.map(), wadPath); })
           | kdl::transform_error([&](const auto& e) {
               exportErrors.push_back(fmt::format("{}: {}", folderPath.string(), e.msg));
-            });
+            }));
       }
-    });
+    }));
 
     if (!exportErrors.empty())
     {
