@@ -357,8 +357,22 @@ Result<std::vector<WadLump>> buildTextureFolderWadLumps(
                        return;
                      }
 
+                     // gl::Texture no longer carries a mask flag; treat the
+                     // texture as index-255 transparent if any pixel is fully
+                     // transparent, so alpha-0 pixels map to the transparent index.
+                     const auto& mip0Buffer = texture.buffersIfLoaded().front();
+                     const auto* mip0Data = mip0Buffer.data();
+                     auto hasTransparentPixels = false;
+                     for (size_t i = 3u; i < mip0Buffer.size(); i += 4u)
+                     {
+                       if (mip0Data[i] == 0u)
+                       {
+                         hasTransparentPixels = true;
+                         break;
+                       }
+                     }
                      const auto transparency =
-                       texture.mask() == gl::TextureMask::On
+                       hasTransparentPixels
                          ? mdl::PaletteTransparency::Index255Transparent
                          : mdl::PaletteTransparency::Opaque;
                      auto mip0 = buildMipLevel(texture, palette, 0u, transparency);
