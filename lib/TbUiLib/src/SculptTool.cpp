@@ -556,7 +556,7 @@ void SculptTool::updateBrush(const mdl::PickResult& pickResult)
   const auto& hit = pickResult.first(type(mdl::BrushNode::BrushHitType));
   if (const auto faceHandle = mdl::hitToFaceHandle(hit))
   {
-    m_brush = Brush{faceHandle->node(), hit.hitPoint(), faceHandle->face().boundary()};
+    m_brush = Brush{&faceHandle->node(), hit.hitPoint(), faceHandle->face().boundary()};
   }
   else
   {
