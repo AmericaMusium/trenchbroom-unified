@@ -32,6 +32,7 @@
 #include "mdl/NodeHandles.h"
 #include "mdl/WorldNode.h"
 #include "ui/ArrayTool.h"
+#include "ui/AppControllerFixture.h"
 #include "ui/BezierBendTool.h"
 #include "ui/CatchConfig.h"
 #include "ui/EdgeTool.h"
@@ -203,14 +204,17 @@ TEST_CASE("Issue browser drops invalid issue pointers before deferred validation
 
 TEST_CASE("Map view bar follows the active tool page height")
 {
+  auto appControllerFixture = AppControllerFixture{};
+  auto& appController = appControllerFixture.appController();
+
   auto fixture = MapDocumentFixture{};
   auto& document = fixture.create();
   auto window = QWidget{};
   auto* layout = new QVBoxLayout{&window};
-  auto* bar = new MapViewBar{document};
+  auto* bar = new MapViewBar{appController, document};
   layout->addWidget(bar);
   layout->addWidget(new QWidget{}, 1);
-  auto* book = bar->toolBook();
+  auto* book = bar->toolPages();
 
   auto* singleRow = new QWidget{};
   auto* singleLayout = new QHBoxLayout{singleRow};
