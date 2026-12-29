@@ -97,7 +97,7 @@ TEST_CASE("BrushPerforate")
     options = {8, 9, 24, 48, 4, 42};
     const auto result = perforateBrush(rotated, *selectedFace, bounds, format, options);
     if (!result)
-      result.if_error([](const auto& error) { FAIL(error.msg); });
+      static_cast<void>(result.if_error([](const auto& error) { FAIL(error.msg); }));
     REQUIRE(result);
     CHECK(result.value().plugs.size() == 8);
   }
