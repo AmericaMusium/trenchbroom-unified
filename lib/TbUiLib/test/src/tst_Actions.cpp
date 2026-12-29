@@ -138,7 +138,8 @@ TEST_CASE("Actions")
       auto qtAction = QAction{};
       updateActionKeySequence(qtAction, *action);
       CHECK(qtAction.toolTip().contains(" - "));
-      CHECK(qtAction.toolTip().endsWith(*action->statusTip()));
+      CHECK(
+        qtAction.toolTip().endsWith(QString::fromStdString(*action->statusTip())));
     }
   }
 
