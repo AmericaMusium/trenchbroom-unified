@@ -137,9 +137,9 @@ TEST_CASE("BrushBevel")
       REQUIRE(index);
       const auto& after = result.value().brush.face(*index);
       CHECK(
-        after.materialName() == face.materialName()
-        && after.uvAttributes() == face.uvAttributes()
-        && after.surfaceAttributes() == face.surfaceAttributes());
+        (after.materialName() == face.materialName()
+         && after.uvAttributes() == face.uvAttributes()
+         && after.surfaceAttributes() == face.surfaceAttributes()));
       CHECK(
         after.uvCoords(face.vertexPositions().front())
         == face.uvCoords(face.vertexPositions().front()));

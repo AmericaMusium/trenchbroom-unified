@@ -121,9 +121,9 @@ TEST_CASE("BrushFracture")
         {
           const auto& original = textured.face(*originalIndex);
           CHECK(
-            face.materialName() == original.materialName()
-            && face.uvAttributes() == original.uvAttributes()
-            && face.surfaceAttributes() == original.surfaceAttributes());
+            (face.materialName() == original.materialName()
+             && face.uvAttributes() == original.uvAttributes()
+             && face.surfaceAttributes() == original.surfaceAttributes()));
           CHECK(face.uAxis() == original.uAxis());
           CHECK(face.vAxis() == original.vAxis());
         }
