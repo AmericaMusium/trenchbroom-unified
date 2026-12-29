@@ -365,7 +365,7 @@ int main(int argc, char* argv[])
     const auto captureProfile =
       scriptInfo.absolutePath() + "/capture-profile/" + scriptInfo.completeBaseName();
     QDir{}.mkpath(captureProfile);
-    const auto originalPreferences = QFile{preferenceFilePath};
+    auto originalPreferences = QFile{preferenceFilePath};
     if (originalPreferences.open(QIODevice::ReadOnly))
     {
       auto snapshot = QSaveFile{captureProfile + "/Preferences.json"};
