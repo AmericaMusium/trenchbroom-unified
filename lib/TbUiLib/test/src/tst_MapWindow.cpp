@@ -1308,10 +1308,10 @@ TEST_CASE("MapWindow")
   {
     auto& map = window.document().map();
     auto* source = mdl::createBrushNode(map);
-    mdl::addNodes(map, {{mdl::parentForNodes(map), {source}}});
+    mdl::addNodes(map, {{&mdl::parentForNodes(map), {source}}});
     auto* group = new mdl::GroupNode{mdl::Group{"bend-test"}};
     group->addChild(mdl::createBrushNode(map));
-    mdl::addNodes(map, {{mdl::parentForNodes(map), {group}}});
+    mdl::addNodes(map, {{&mdl::parentForNodes(map), {group}}});
     struct ToolCase
     {
       const char* name;
