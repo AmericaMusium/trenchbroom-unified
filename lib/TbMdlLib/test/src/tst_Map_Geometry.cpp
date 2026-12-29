@@ -1631,7 +1631,7 @@ TEST_CASE("Map_Geometry")
                       .value()};
     REQUIRE(addNodes(map, {{parent, {original}}}).size() == 1);
     const auto face = original->brush().findFace(vm::vec3d{0, 0, 1}).value();
-    selectBrushFaces(map, {{original, face}});
+    selectBrushFaces(map, {{*original, face}});
     const auto childCount = parent->childCount();
     auto perforation = perforateBrush(
       original->brush(),
@@ -1661,7 +1661,7 @@ TEST_CASE("Map_Geometry")
     map.undoCommand();
     CHECK(parent->childCount() == childCount);
     REQUIRE(map.selection().brushFaces.size() == 1);
-    CHECK(map.selection().brushFaces.front().node() == original);
+    CHECK(&map.selection().brushFaces.front().node() == original);
     map.redoCommand();
     CHECK(serializeSelectedNodes(map) == after);
   }
