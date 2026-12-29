@@ -12,6 +12,7 @@
 #include <QSpinBox>
 
 #include "mdl/BrushBuilder.h"
+#include "mdl/BrushFaceAttributes.h"
 #include "mdl/BrushFracture.h"
 #include "mdl/MapFormat.h"
 #include "ui/FractureDialog.h"

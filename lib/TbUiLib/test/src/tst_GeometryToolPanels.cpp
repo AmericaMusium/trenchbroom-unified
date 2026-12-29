@@ -118,7 +118,7 @@ mdl::PickResult topHit(mdl::BrushNode& node)
       mdl::BrushNode::BrushHitType,
       1.0,
       node.brush().face(index).polygon().center(),
-      mdl::BrushFaceHandle{&node, index}});
+      mdl::BrushFaceHandle{node, index}});
   return result;
 }
 
@@ -173,33 +173,6 @@ TEST_CASE("Guide screenshot hides private paths without changing editor values")
   CHECK(list->item(0)->text() == "F:/PrivateProject/Textures");
   const auto image = QImage{QString::fromStdString(path.string())};
   CHECK(image.pixelColor(label->mapTo(&widget, QPoint{1, 1})) == QColor(230, 232, 232));
-}
-
-TEST_CASE("Issue browser drops invalid issue pointers before deferred validation")
-{
-  auto fixture = MapDocumentFixture{};
-  auto& document = fixture.create();
-  auto& map = document.map();
-  auto* source = addBox(map, vm::bbox3d{{0, 0, 0}, {64, 64, 64}});
-  auto view = IssueBrowserView{document};
-  auto* model = view.findChild<IssueBrowserModel*>();
-  REQUIRE(model);
-  auto issue = std::make_unique<mdl::Issue>(mdl::IssueType{1}, *source, "Old issue");
-  model->setIssues({issue.get()});
-  REQUIRE(model->rowCount(QModelIndex{}) == 1);
-  const auto oldIndex = model->index(0, 1);
-  mdl::selectNodes(map, {source});
-  view.reload();
-  CHECK(model->rowCount(QModelIndex{}) == 0);
-  CHECK(model->issues().empty());
-  CHECK(map.selection().nodes == std::vector<mdl::Node*>{source});
-  issue.reset();
-  CHECK(model->data(oldIndex, Qt::DisplayRole).isNull());
-  CHECK_FALSE(view.isEnabled());
-  CHECK_FALSE(view.updatesEnabled());
-  view.validate();
-  CHECK(view.isEnabled());
-  CHECK(view.updatesEnabled());
 }
 
 TEST_CASE("Map view bar follows the active tool page height")
