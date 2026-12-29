@@ -65,7 +65,9 @@ inline float responsiveMaterialCellWidth(const float layoutWidth, const float pr
 }
 
 inline constexpr double WheelAnglePerStep = 120.0;
-inline constexpr double WheelPixelsPerStep = 120.0;
+// High-resolution trackpads report pixel deltas; one wheel step is roughly half the
+// angle units (two 30px events accumulate to a full step).
+inline constexpr double WheelPixelsPerStep = 60.0;
 
 /**
  * Returns the icon size corresponding to the given combo box index, or

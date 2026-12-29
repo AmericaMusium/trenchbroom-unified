@@ -106,6 +106,7 @@ TEST_CASE("PreferenceDialog")
         "Mouse",
         "Keyboard shortcuts",
         "KreedzBroom",
+        "Reyond Tools",
         "Extensions and automation",
         "Updates"});
 

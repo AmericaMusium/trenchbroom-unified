@@ -50,6 +50,7 @@ public:
     if (const auto* item = itemAt(currentIndex()))
     {
       size.setWidth(item->sizeHint().width());
+      size.setHeight(item->sizeHint().height());
     }
     return size;
   }
@@ -60,6 +61,7 @@ public:
     if (const auto* item = itemAt(currentIndex()))
     {
       size.setWidth(item->minimumSize().width());
+      size.setHeight(item->minimumSize().height());
     }
     return size;
   }

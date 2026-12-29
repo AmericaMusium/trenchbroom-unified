@@ -64,11 +64,15 @@ bool eventMatchesShortcut(
     // letter key, so keep fly movement working on layouts like Russian.
     if (ourKey >= Qt::Key_A && ourKey <= Qt::Key_Z)
     {
-      return event.nativeVirtualKey() == static_cast<quint32>('A' + (ourKey - Qt::Key_A));
+      // Synthesized events (e.g. in tests) carry no native virtual key, so accept
+      // a direct key match as well; real events keep using the native virtual key.
+      return event.key() == ourKey
+             || event.nativeVirtualKey() == static_cast<quint32>('A' + (ourKey - Qt::Key_A));
     }
     if (ourKey >= Qt::Key_0 && ourKey <= Qt::Key_9)
     {
-      return event.nativeVirtualKey() == static_cast<quint32>('0' + (ourKey - Qt::Key_0));
+      return event.key() == ourKey
+             || event.nativeVirtualKey() == static_cast<quint32>('0' + (ourKey - Qt::Key_0));
     }
 #endif
     return eventSequence.matches(qShortcut) == QKeySequence::ExactMatch;

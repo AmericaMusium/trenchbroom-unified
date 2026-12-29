@@ -294,8 +294,7 @@ void Texture::upload(Gl& gl)
         const auto disableMipMaps = m_alphaDomain == img::ImageAlphaDomain::Binary;
         const auto [textureId, useMipmap] = uploadTexture(
           gl, m_format, disableMipMaps, textureLoadedState.buffers, m_width, m_height);
-        return TextureReadyState{
-          textureId, useMipmap, 0, 0, std::move(textureLoadedState.buffers)};
+        return TextureReadyState{textureId, useMipmap, 0, 0, {}};
       },
       [](TextureReadyState textureReadyState) -> TextureState {
         return textureReadyState;

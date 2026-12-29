@@ -1363,6 +1363,8 @@ void MapViewToolBox::createTools(QStackedLayout* toolPages)
   subdivisionTool().createPage(toolPages);
   bezierBendTool().createPage(toolPages);
   polygonCutTool().createPage(toolPages);
+  edgeTool().createPage(toolPages);
+  faceTool().createPage(toolPages);
   for (auto& tool : m_generatorTools)
   {
     tool->createPage(toolPages);
@@ -1568,6 +1570,14 @@ void MapViewToolBox::updateToolPage()
   else if (controlPointToolActive())
   {
     m_toolPages->setCurrentWidget(m_controlPointToolPage);
+  }
+  else if (bevelToolActive())
+  {
+    edgeTool().showPage();
+  }
+  else if (insetToolActive())
+  {
+    faceTool().showPage();
   }
   else if (
     shearToolActive() || vertexToolActive() || edgeToolActive() || faceToolActive()

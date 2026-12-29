@@ -1668,6 +1668,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().selectModeActive();
     },
     std::filesystem::path{"SelectMode.svg"},
+    "Select objects, faces and entities",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Create Brush Mode",
@@ -1683,6 +1684,7 @@ void ActionManager::createToolsMenu()
              && context.editorView().toolBox().brushCreationModeActive();
     },
     std::filesystem::path{"CreateBrushMode.svg"},
+    "Create new brushes",
   }));
   toolsMenu.addSeparator();
   toolsMenu.addItem(addAction(Action{
@@ -1700,6 +1702,7 @@ void ActionManager::createToolsMenu()
              && context.editorView().toolBox().assembleBrushToolActive();
     },
     std::filesystem::path{"BrushTool.svg"},
+    "Assemble brushes from drawn faces",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Clip Tool",
@@ -1714,6 +1717,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().clipToolActive();
     },
     std::filesystem::path{"ClipTool.svg"},
+    "Clip brushes with a plane",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Rotate Tool",
@@ -1729,6 +1733,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().rotateToolActive();
     },
     std::filesystem::path{"RotateTool.svg"},
+    "Rotate selected objects",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Sweep Tool",
@@ -1743,6 +1748,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().sweepToolActive();
     },
     std::filesystem::path{"SweepTool.svg"},
+    "Sweep objects along a path",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Scale Tool",
@@ -1757,6 +1763,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().scaleToolActive();
     },
     std::filesystem::path{"ScaleTool.svg"},
+    "Scale selected objects",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Shear Tool",
@@ -1771,6 +1778,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().shearToolActive();
     },
     std::filesystem::path{"ShearTool.svg"},
+    "Shear selected objects",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Vertex Tool",
@@ -1786,6 +1794,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().vertexToolActive();
     },
     std::filesystem::path{"VertexTool.svg"},
+    "Move individual brush vertices",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Edge Tool",
@@ -1801,6 +1810,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().edgeToolActive();
     },
     std::filesystem::path{"EdgeTool.svg"},
+    "Move individual brush edges",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Chamfer Tool",
@@ -1816,6 +1826,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().chamferToolActive();
     },
     std::filesystem::path{"ChamferTool.svg"},
+    "Chamfer brush edges and vertices",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Face Tool",
@@ -1831,6 +1842,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().faceToolActive();
     },
     std::filesystem::path{"FaceTool.svg"},
+    "Edit brush faces",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Path Tool",
@@ -1846,6 +1858,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().controller().pathToolActive();
     },
     std::filesystem::path{"Path.svg"},
+    "Edit entity paths",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Terrain Tool",
@@ -1861,6 +1874,7 @@ void ActionManager::createToolsMenu()
       return context.hasDocument() && context.editorView().toolBox().terrainToolActive();
     },
     std::filesystem::path{"InspectorTerrain.svg"},
+    "Edit terrain brushes",
   }));
   toolsMenu.addItem(addAction(Action{
     "Menu/Edit/Tools/Control Point Tool",
@@ -1877,6 +1891,7 @@ void ActionManager::createToolsMenu()
              && context.editorView().toolBox().controlPointToolActive();
     },
     std::filesystem::path{"ControlPointTool.svg"},
+    "Move terrain control points",
   }));
 
   toolsMenu.addItem(addAction(Action{

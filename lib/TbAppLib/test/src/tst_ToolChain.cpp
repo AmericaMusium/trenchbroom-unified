@@ -419,6 +419,8 @@ TEST_CASE("ToolChain")
 
   SECTION("dragEnter returns the first accepted drop tracker")
   {
+    a.shouldAcceptDropResult = true;
+    b.shouldAcceptDropResult = true;
     b.acceptDropResult = true;
     chain.append(std::move(aOwner));
     chain.append(std::move(bOwner));
