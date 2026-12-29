@@ -76,6 +76,16 @@ void MockGl::viewport(
   onViewport(x, y, width, height);
 }
 
+void MockGl::scissor(
+  const GLint x, const GLint y, const GLsizei width, const GLsizei height)
+{
+  if (!onScissor)
+  {
+    throw MockGlUnexpectedCall{"scissor"};
+  }
+  onScissor(x, y, width, height);
+}
+
 void MockGl::matrixMode(const GLenum mode)
 {
   if (!onMatrixMode)
