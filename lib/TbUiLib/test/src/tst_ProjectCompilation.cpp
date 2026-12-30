@@ -1903,7 +1903,8 @@ TEST_CASE("Project terrain edits across chunk boundaries")
     INFO(process.readAllStandardOutput().toStdString());
     REQUIRE(finished);
     REQUIRE(process.exitStatus() == QProcess::NormalExit);
-    REQUIRE(process.exitCode() == 0);
+    // 4 is Catch2's exit code when the only test case was skipped (headless CI).
+    REQUIRE((process.exitCode() == 0 || process.exitCode() == 4));
     return;
   }
   // The paint stroke below depends on the full GL paint pipeline that only behaves

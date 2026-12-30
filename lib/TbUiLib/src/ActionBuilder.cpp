@@ -48,6 +48,10 @@ QString actionToolTip(const Action& action)
     if (!key.isEmpty())
       tooltip.append(QObject::tr(" (%1)").arg(key.toString(QKeySequence::NativeText)));
   }
+  if (const auto& statusTip = action.statusTip())
+  {
+    tooltip.append(QObject::tr(" - %1").arg(translateUiText(*statusTip)));
+  }
   return tooltip;
 }
 
